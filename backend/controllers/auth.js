@@ -141,10 +141,19 @@ function logout(req, res, next) {
   });
 }
 
+function requireAuth(req, res, next) {
+  if (!req.session.user) {
+    return res.redirect('/auth/login');
+  }
+
+  next();
+}
+
 module.exports = {
   showRegister,
   register,
   showLogin,
   login,
-  logout
+  logout,
+  requireAuth
 };

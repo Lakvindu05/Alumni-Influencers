@@ -13,6 +13,8 @@
   <% if (user) { %>
     <p>Welcome, <%= user.firstName || user.email %></p>
 
+    <p><a href="/profile">My Profile</a></p>
+
     <form action="/auth/logout" method="POST">
       <button type="submit">Logout</button>
     </form>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile</title>
+</head>
+<body>
+  <h1>My Profile</h1>
+
+  <p><strong>Name:</strong> <%= user.firstName %> <%= user.lastName %></p>
+  <p><strong>Email:</strong> <%= user.email %></p>
+  <p><strong>Bio:</strong> <%= profile.bio || '-' %></p>
+  <p><strong>LinkedIn:</strong> <%= profile.linkedin_url || '-' %></p>
+  <p><strong>Current Role:</strong> <%= profile.current_role || '-' %></p>
+  <p><strong>Current Company:</strong> <%= profile.current_company || '-' %></p>
+  <p><strong>Industry Sector:</strong> <%= profile.industry_sector || '-' %></p>
+  <p><strong>Graduation Date:</strong> <%= profile.graduation_date || '-' %></p>
+
+  <p><a href="/profile/edit">Edit Profile</a></p>
+  <p><a href="/">Home</a></p>
+</body>
+</html>
