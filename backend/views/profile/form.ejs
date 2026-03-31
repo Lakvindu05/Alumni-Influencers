@@ -4,53 +4,303 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><%= formMode === 'create' ? 'Create Profile' : 'Edit Profile' %></title>
+  <link rel="stylesheet" href="/stylesheets/main.css" />
 </head>
 <body>
-  <h1><%= formMode === 'create' ? 'Create Profile' : 'Edit Profile' %></h1>
+  <div class="page">
+    <div class="card">
+      <h1><%= formMode === 'create' ? 'Create Profile' : 'Edit Profile' %></h1>
 
-  <% if (error) { %>
-    <p style="color:red;"><%= error %></p>
-  <% } %>
+      <% if (error) { %>
+        <div class="error-message"><%= error %></div>
+      <% } %>
 
-  <form action="<%= formMode === 'create' ? '/profile/create' : '/profile/edit' %>" method="POST">
-    <div>
-      <label>Bio</label>
-      <textarea name="bio"><%= profile.bio || '' %></textarea>
+      <form action="<%= formMode === 'create' ? '/profile/create' : '/profile/edit' %>" method="POST">
+        <div class="section">
+          <h2>Main Profile</h2>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Bio</label>
+              <textarea name="bio"><%= profile.bio || '' %></textarea>
+            </div>
+
+            <div class="form-group">
+              <label>LinkedIn URL</label>
+              <input type="text" name="linkedin_url" value="<%= profile.linkedin_url || '' %>" />
+            </div>
+
+            <div class="form-group">
+              <label>Profile Image Path</label>
+              <input type="text" name="profile_image_path" value="<%= profile.profile_image_path || '' %>" />
+            </div>
+
+            <div class="form-group">
+              <label>Current Role</label>
+              <input type="text" name="current_role" value="<%= profile.current_role || '' %>" />
+            </div>
+
+            <div class="form-group">
+              <label>Current Company</label>
+              <input type="text" name="current_company" value="<%= profile.current_company || '' %>" />
+            </div>
+
+            <div class="form-group">
+              <label>Industry Sector</label>
+              <input type="text" name="industry_sector" value="<%= profile.industry_sector || '' %>" />
+            </div>
+
+            <div class="form-group">
+              <label>Graduation Date</label>
+              <input type="date" name="graduation_date" value="<%= profile.graduation_date ? new Date(profile.graduation_date).toISOString().split('T')[0] : '' %>" />
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>Degrees</h2>
+          <div class="table-wrapper">
+            <table class="data-table" id="degrees-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Institution</th>
+                  <th>Official URL</th>
+                  <th>Completion Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (degrees && degrees.length > 0) { %>
+                  <% degrees.forEach(function(item) { %>
+                    <tr>
+                      <td><input type="text" name="degree_title[]" value="<%= item.title || '' %>"></td>
+                      <td><input type="text" name="degree_institution_name[]" value="<%= item.institution_name || '' %>"></td>
+                      <td><input type="text" name="degree_official_degree_url[]" value="<%= item.official_degree_url || '' %>"></td>
+                      <td><input type="date" name="degree_completion_date[]" value="<%= item.completion_date ? new Date(item.completion_date).toISOString().split('T')[0] : '' %>"></td>
+                      <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+          <br>
+          <button type="button" class="btn btn-light" onclick="addDegreeRow()">Add Degree</button>
+        </div>
+
+        <div class="section">
+          <h2>Certifications</h2>
+          <div class="table-wrapper">
+            <table class="data-table" id="certifications-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Provider</th>
+                  <th>Course URL</th>
+                  <th>Completion Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (certifications && certifications.length > 0) { %>
+                  <% certifications.forEach(function(item) { %>
+                    <tr>
+                      <td><input type="text" name="cert_title[]" value="<%= item.title || '' %>"></td>
+                      <td><input type="text" name="cert_provider[]" value="<%= item.provider || '' %>"></td>
+                      <td><input type="text" name="cert_course_url[]" value="<%= item.course_url || '' %>"></td>
+                      <td><input type="date" name="cert_completion_date[]" value="<%= item.completion_date ? new Date(item.completion_date).toISOString().split('T')[0] : '' %>"></td>
+                      <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+          <br>
+          <button type="button" class="btn btn-light" onclick="addCertificationRow()">Add Certification</button>
+        </div>
+
+        <div class="section">
+          <h2>Licences</h2>
+          <div class="table-wrapper">
+            <table class="data-table" id="licences-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Provider</th>
+                  <th>Body URL</th>
+                  <th>Completion Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (licences && licences.length > 0) { %>
+                  <% licences.forEach(function(item) { %>
+                    <tr>
+                      <td><input type="text" name="licence_title[]" value="<%= item.title || '' %>"></td>
+                      <td><input type="text" name="licence_provider[]" value="<%= item.provider || '' %>"></td>
+                      <td><input type="text" name="licence_body_url[]" value="<%= item.body_url || '' %>"></td>
+                      <td><input type="date" name="licence_completion_date[]" value="<%= item.completion_date ? new Date(item.completion_date).toISOString().split('T')[0] : '' %>"></td>
+                      <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+          <br>
+          <button type="button" class="btn btn-light" onclick="addLicenceRow()">Add Licence</button>
+        </div>
+
+        <div class="section">
+          <h2>Courses</h2>
+          <div class="table-wrapper">
+            <table class="data-table" id="courses-table">
+              <thead>
+                <tr>
+                  <th>Title</th>
+                  <th>Provider</th>
+                  <th>Course URL</th>
+                  <th>Completion Date</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (courses && courses.length > 0) { %>
+                  <% courses.forEach(function(item) { %>
+                    <tr>
+                      <td><input type="text" name="course_title[]" value="<%= item.title || '' %>"></td>
+                      <td><input type="text" name="course_provider[]" value="<%= item.provider || '' %>"></td>
+                      <td><input type="text" name="course_url[]" value="<%= item.course_url || '' %>"></td>
+                      <td><input type="date" name="course_completion_date[]" value="<%= item.completion_date ? new Date(item.completion_date).toISOString().split('T')[0] : '' %>"></td>
+                      <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+          <br>
+          <button type="button" class="btn btn-light" onclick="addCourseRow()">Add Course</button>
+        </div>
+
+        <div class="section">
+          <h2>Employment History</h2>
+          <div class="table-wrapper">
+            <table class="data-table" id="employment-table">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Job Title</th>
+                  <th>Industry Sector</th>
+                  <th>Start Date</th>
+                  <th>End Date</th>
+                  <th>Current</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% if (employmentHistory && employmentHistory.length > 0) { %>
+                  <% employmentHistory.forEach(function(item) { %>
+                    <tr>
+                      <td><input type="text" name="job_company_name[]" value="<%= item.company_name || '' %>"></td>
+                      <td><input type="text" name="job_title[]" value="<%= item.job_title || '' %>"></td>
+                      <td><input type="text" name="job_industry_sector[]" value="<%= item.industry_sector || '' %>"></td>
+                      <td><input type="date" name="job_start_date[]" value="<%= item.start_date ? new Date(item.start_date).toISOString().split('T')[0] : '' %>"></td>
+                      <td><input type="date" name="job_end_date[]" value="<%= item.end_date ? new Date(item.end_date).toISOString().split('T')[0] : '' %>"></td>
+                      <td class="checkbox-cell"><input type="checkbox" name="job_is_current[]" <%= item.is_current ? 'checked' : '' %>></td>
+                      <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+                    </tr>
+                  <% }) %>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+          <br>
+          <button type="button" class="btn btn-light" onclick="addEmploymentRow()">Add Employment</button>
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn"><%= formMode === 'create' ? 'Create Profile' : 'Update Profile' %></button>
+          <a href="/profile" class="btn btn-secondary">Back to Profile</a>
+        </div>
+      </form>
     </div>
+  </div>
 
-    <div>
-      <label>LinkedIn URL</label>
-      <input type="text" name="linkedin_url" value="<%= profile.linkedin_url || '' %>" />
-    </div>
+  <script>
+    function removeRow(button) {
+      const row = button.closest('tr');
+      row.remove();
+    }
 
-    <div>
-      <label>Profile Image Path</label>
-      <input type="text" name="profile_image_path" value="<%= profile.profile_image_path || '' %>" />
-    </div>
+    function addDegreeRow() {
+      const tbody = document.querySelector('#degrees-table tbody');
+      tbody.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td><input type="text" name="degree_title[]"></td>
+          <td><input type="text" name="degree_institution_name[]"></td>
+          <td><input type="text" name="degree_official_degree_url[]"></td>
+          <td><input type="date" name="degree_completion_date[]"></td>
+          <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+        </tr>
+      `);
+    }
 
-    <div>
-      <label>Current Role</label>
-      <input type="text" name="current_role" value="<%= profile.current_role || '' %>" />
-    </div>
+    function addCertificationRow() {
+      const tbody = document.querySelector('#certifications-table tbody');
+      tbody.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td><input type="text" name="cert_title[]"></td>
+          <td><input type="text" name="cert_provider[]"></td>
+          <td><input type="text" name="cert_course_url[]"></td>
+          <td><input type="date" name="cert_completion_date[]"></td>
+          <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+        </tr>
+      `);
+    }
 
-    <div>
-      <label>Current Company</label>
-      <input type="text" name="current_company" value="<%= profile.current_company || '' %>" />
-    </div>
+    function addLicenceRow() {
+      const tbody = document.querySelector('#licences-table tbody');
+      tbody.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td><input type="text" name="licence_title[]"></td>
+          <td><input type="text" name="licence_provider[]"></td>
+          <td><input type="text" name="licence_body_url[]"></td>
+          <td><input type="date" name="licence_completion_date[]"></td>
+          <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+        </tr>
+      `);
+    }
 
-    <div>
-      <label>Industry Sector</label>
-      <input type="text" name="industry_sector" value="<%= profile.industry_sector || '' %>" />
-    </div>
+    function addCourseRow() {
+      const tbody = document.querySelector('#courses-table tbody');
+      tbody.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td><input type="text" name="course_title[]"></td>
+          <td><input type="text" name="course_provider[]"></td>
+          <td><input type="text" name="course_url[]"></td>
+          <td><input type="date" name="course_completion_date[]"></td>
+          <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+        </tr>
+      `);
+    }
 
-    <div>
-      <label>Graduation Date</label>
-      <input type="date" name="graduation_date" value="<%= profile.graduation_date ? new Date(profile.graduation_date).toISOString().split('T')[0] : '' %>" />
-    </div>
-
-    <button type="submit"><%= formMode === 'create' ? 'Create Profile' : 'Update Profile' %></button>
-  </form>
-
-  <p><a href="/profile">Back to Profile</a></p>
+    function addEmploymentRow() {
+      const tbody = document.querySelector('#employment-table tbody');
+      tbody.insertAdjacentHTML('beforeend', `
+        <tr>
+          <td><input type="text" name="job_company_name[]"></td>
+          <td><input type="text" name="job_title[]"></td>
+          <td><input type="text" name="job_industry_sector[]"></td>
+          <td><input type="date" name="job_start_date[]"></td>
+          <td><input type="date" name="job_end_date[]"></td>
+          <td class="checkbox-cell"><input type="checkbox" name="job_is_current[]"></td>
+          <td><button type="button" class="btn btn-danger" onclick="removeRow(this)">Remove</button></td>
+        </tr>
+      `);
+    }
+  </script>
 </body>
 </html>

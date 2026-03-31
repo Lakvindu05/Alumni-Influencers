@@ -4,28 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login</title>
+  <link rel="stylesheet" href="/stylesheets/main.css" />
 </head>
 <body>
-  <h1>Login</h1>
+  <div class="page">
+    <div class="card auth-card">
+      <h1>Login</h1>
+      <p>Sign in to access your alumni profile.</p>
 
-  <% if (error) { %>
-    <p style="color:red;"><%= error %></p>
-  <% } %>
+      <% if (error) { %>
+        <div class="error-message"><%= error %></div>
+      <% } %>
 
-  <form action="/auth/login" method="POST">
-    <div>
-      <label>Email</label>
-      <input type="email" name="email" value="<%= old.email || '' %>" />
+      <form action="/auth/login" method="POST" class="form-grid">
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" name="email" value="<%= old.email || '' %>" />
+        </div>
+
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" name="password" />
+        </div>
+
+        <div class="actions">
+          <button type="submit" class="btn">Login</button>
+        </div>
+      </form>
+
+      <div class="auth-footer">
+        <a href="/auth/register">Create an account</a>
+      </div>
     </div>
-
-    <div>
-      <label>Password</label>
-      <input type="password" name="password" />
-    </div>
-
-    <button type="submit">Login</button>
-  </form>
-
-  <p><a href="/auth/register">Create an account</a></p>
+  </div>
 </body>
 </html>
