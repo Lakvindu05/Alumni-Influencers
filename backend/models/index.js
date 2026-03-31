@@ -9,6 +9,12 @@ const {
   EmploymentHistory
 } = require('./profile');
 
+const {
+  Bid,
+  FeaturedHistory,
+  AlumniEvent
+} = require('./bid');
+
 User.hasOne(Profile, {
   foreignKey: 'user_id',
   as: 'profile',
@@ -75,6 +81,50 @@ EmploymentHistory.belongsTo(Profile, {
   as: 'profile'
 });
 
+User.hasMany(Bid, {
+  foreignKey: 'user_id',
+  as: 'bids',
+  onDelete: 'CASCADE'
+});
+
+Bid.belongsTo(User, {
+  foreignKey: 'user_id',
+  as: 'user'
+});
+
+User.hasMany(FeaturedHistory, {
+  foreignKey: 'user_id',
+  as: 'featuredHistory',
+  onDelete: 'CASCADE'
+});
+
+FeaturedHistory.belongsTo(User, {
+  foreignKey: 'user_id',
+  as: 'user'
+});
+
+User.hasMany(AlumniEvent, {
+  foreignKey: 'user_id',
+  as: 'alumniEvents',
+  onDelete: 'CASCADE'
+});
+
+AlumniEvent.belongsTo(User, {
+  foreignKey: 'user_id',
+  as: 'user'
+});
+
+Bid.hasOne(FeaturedHistory, {
+  foreignKey: 'bid_id',
+  as: 'featuredRecord',
+  onDelete: 'CASCADE'
+});
+
+FeaturedHistory.belongsTo(Bid, {
+  foreignKey: 'bid_id',
+  as: 'bid'
+});
+
 module.exports = {
   sequelize,
   User,
@@ -83,5 +133,8 @@ module.exports = {
   Certification,
   Licence,
   Course,
-  EmploymentHistory
+  EmploymentHistory,
+  Bid,
+  FeaturedHistory,
+  AlumniEvent
 };

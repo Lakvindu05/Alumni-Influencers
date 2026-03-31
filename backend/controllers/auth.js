@@ -59,8 +59,8 @@ async function register(req, res) {
     const user = await User.create({
       email,
       password_hash: passwordHash,
-      first_name: first_name,
-      last_name: last_name
+      first_name,
+      last_name
     });
 
     req.session.user = {
