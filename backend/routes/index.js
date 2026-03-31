@@ -1,14 +1,14 @@
 var express = require('express');
 var router = express.Router();
-const db = require('../config/db');
+const { sequelize } = require('../models');
 
 router.get('/', async function(req, res) {
   try {
-    const [rows] = await db.query('SELECT 1 AS db_connected');
+    await sequelize.authenticate();
 
     res.render('index', {
       user: req.session.user || null,
-      database: rows[0]
+      database: { db_connected: 1 }
     });
   } catch (error) {
     res.status(500).json({

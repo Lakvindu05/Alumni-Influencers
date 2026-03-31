@@ -1,12 +1,8 @@
 const bcrypt = require('bcryptjs');
-const userModel = require('../models/user');
+const { User } = require('../models');
 
 function isUniversityEmail(email) {
-  const allowedDomains = [
-    'eastminster.ac.uk',
-    'gmail.com',
-  ];
-
+  const allowedDomains = ['eastminster.ac.uk'];
   const domain = email.split('@')[1]?.toLowerCase();
   return allowedDomains.includes(domain);
 }
@@ -49,7 +45,8 @@ async function register(req, res) {
       });
     }
 
-    const existingUser = await userModel.findByEmail(email);
+    const existingUser = await User.findOne({ where: { email } });
+
     if (existingUser) {
       return res.status(400).render('auth/register', {
         error: 'Email is already registered.',
@@ -59,16 +56,16 @@ async function register(req, res) {
 
     const passwordHash = await bcrypt.hash(password, 10);
 
-    const userId = await userModel.createUser({
+    const user = await User.create({
       email,
-      passwordHash,
-      firstName: first_name,
-      lastName: last_name
+      password_hash: passwordHash,
+      first_name: first_name,
+      last_name: last_name
     });
 
     req.session.user = {
-      id: userId,
-      email
+      id: user.id,
+      email: user.email
     };
 
     res.redirect('/auth/login');
@@ -98,7 +95,7 @@ async function login(req, res) {
       });
     }
 
-    const user = await userModel.findByEmail(email);
+    const user = await User.findOne({ where: { email } });
 
     if (!user) {
       return res.status(401).render('auth/login', {
@@ -133,7 +130,7 @@ async function login(req, res) {
 }
 
 function logout(req, res, next) {
-  req.session.destroy(function (err) {
+  req.session.destroy(function(err) {
     if (err) {
       return next(err);
     }
@@ -141,19 +138,10 @@ function logout(req, res, next) {
   });
 }
 
-function requireAuth(req, res, next) {
-  if (!req.session.user) {
-    return res.redirect('/auth/login');
-  }
-
-  next();
-}
-
 module.exports = {
   showRegister,
   register,
   showLogin,
   login,
-  logout,
-  requireAuth
+  logout
 };
