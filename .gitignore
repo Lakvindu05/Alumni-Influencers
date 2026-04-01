@@ -14,3 +14,8 @@ coverage/
 Thumbs.db
 .vscode/
 .idea/
+
+file_contents.txt
+file_index.txt
+generate_project_dump.ps1
+generate_project_dump.sh
