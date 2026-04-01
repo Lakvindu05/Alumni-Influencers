@@ -10,6 +10,7 @@ var indexRouter = require('./routes/index');
 var authRouter = require('./routes/auth');
 var profileRouter = require('./routes/profile');
 var bidRouter = require('./routes/bid');
+var publicRouter = require('./routes/public');
 
 var app = express();
 
@@ -37,6 +38,7 @@ app.use('/', indexRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/bids', bidRouter);
+app.use('/api/public', publicRouter);
 
 app.use(function(req, res, next) {
   next(createError(404));

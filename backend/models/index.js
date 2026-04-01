@@ -8,12 +8,15 @@ const {
   Course,
   EmploymentHistory
 } = require('./profile');
-
 const {
   Bid,
   FeaturedHistory,
   AlumniEvent
 } = require('./bid');
+const {
+  EmailVerificationToken,
+  PasswordResetToken
+} = require('./authToken');
 
 User.hasOne(Profile, {
   foreignKey: 'user_id',
@@ -125,6 +128,28 @@ FeaturedHistory.belongsTo(Bid, {
   as: 'bid'
 });
 
+User.hasMany(EmailVerificationToken, {
+  foreignKey: 'user_id',
+  as: 'emailVerificationTokens',
+  onDelete: 'CASCADE'
+});
+
+EmailVerificationToken.belongsTo(User, {
+  foreignKey: 'user_id',
+  as: 'user'
+});
+
+User.hasMany(PasswordResetToken, {
+  foreignKey: 'user_id',
+  as: 'passwordResetTokens',
+  onDelete: 'CASCADE'
+});
+
+PasswordResetToken.belongsTo(User, {
+  foreignKey: 'user_id',
+  as: 'user'
+});
+
 module.exports = {
   sequelize,
   User,
@@ -136,5 +161,7 @@ module.exports = {
   EmploymentHistory,
   Bid,
   FeaturedHistory,
-  AlumniEvent
+  AlumniEvent,
+  EmailVerificationToken,
+  PasswordResetToken
 };
