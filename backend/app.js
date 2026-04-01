@@ -35,7 +35,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 app.use('/', indexRouter);
 app.use('/api/auth', authRouter);
-app.use('/profile', profileRouter);
+app.use('/api/profile', profileRouter);
 app.use('/bid', bidRouter);
 
 app.use(function(req, res, next) {

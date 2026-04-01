@@ -1,12 +1,11 @@
-var express = require('express');
-var router = express.Router();
+const express = require('express');
+const router = express.Router();
 const profileController = require('../controllers/profile');
 const { requireAuth } = require('../middleware/auth');
 
-router.get('/', requireAuth, profileController.showProfile);
-router.get('/create', requireAuth, profileController.showCreateProfile);
-router.post('/create', requireAuth, profileController.createProfile);
-router.get('/edit', requireAuth, profileController.showEditProfile);
-router.post('/edit', requireAuth, profileController.updateProfile);
+router.get('/me', requireAuth, profileController.getMyProfile);
+router.post('/', requireAuth, profileController.createProfile);
+router.put('/me', requireAuth, profileController.updateProfile);
+router.delete('/me', requireAuth, profileController.deleteProfile);
 
 module.exports = router;

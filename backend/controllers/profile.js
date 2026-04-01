@@ -7,41 +7,86 @@ const {
   EmploymentHistory
 } = require('../models');
 
-function normalizeRows(fields, body) {
-  const firstField = fields[0];
-  const source = body[firstField];
+function jsonError(res, status, message, errors = null) {
+  return res.status(status).json({
+    success: false,
+    message,
+    errors
+  });
+}
 
-  if (!source) {
-    return [];
-  }
+function toArray(value) {
+  return Array.isArray(value) ? value : [];
+}
 
-  const values = Array.isArray(source) ? source : [source];
-  const rowCount = values.length;
-  const rows = [];
+function cleanString(value) {
+  if (value === undefined || value === null) return null;
+  const trimmed = String(value).trim();
+  return trimmed === '' ? null : trimmed;
+}
 
-  for (let i = 0; i < rowCount; i++) {
-    const row = {};
-    let hasValue = false;
+function normalizeDate(value) {
+  const cleaned = cleanString(value);
+  return cleaned || null;
+}
 
-    for (const field of fields) {
-      const fieldValue = Array.isArray(body[field]) ? body[field][i] : body[field];
-      row[field] = fieldValue;
+function normalizeDegrees(items) {
+  return toArray(items)
+    .map((item) => ({
+      title: cleanString(item.title),
+      institution_name: cleanString(item.institution_name),
+      official_degree_url: cleanString(item.official_degree_url),
+      completion_date: normalizeDate(item.completion_date)
+    }))
+    .filter((item) => item.title || item.institution_name || item.official_degree_url || item.completion_date);
+}
 
-      if (fieldValue !== undefined && fieldValue !== null && String(fieldValue).trim() !== '') {
-        hasValue = true;
-      }
-    }
+function normalizeCertifications(items) {
+  return toArray(items)
+    .map((item) => ({
+      title: cleanString(item.title),
+      provider: cleanString(item.provider),
+      course_url: cleanString(item.course_url),
+      completion_date: normalizeDate(item.completion_date)
+    }))
+    .filter((item) => item.title || item.provider || item.course_url || item.completion_date);
+}
 
-    if (hasValue) {
-      rows.push(row);
-    }
-  }
+function normalizeLicences(items) {
+  return toArray(items)
+    .map((item) => ({
+      title: cleanString(item.title),
+      provider: cleanString(item.provider),
+      body_url: cleanString(item.body_url),
+      completion_date: normalizeDate(item.completion_date)
+    }))
+    .filter((item) => item.title || item.provider || item.body_url || item.completion_date);
+}
 
-  return rows;
+function normalizeCourses(items) {
+  return toArray(items)
+    .map((item) => ({
+      title: cleanString(item.title),
+      provider: cleanString(item.provider),
+      course_url: cleanString(item.course_url),
+      completion_date: normalizeDate(item.completion_date)
+    }))
+    .filter((item) => item.title || item.provider || item.course_url || item.completion_date);
+}
+
+function normalizeEmploymentHistory(items) {
+  return toArray(items)
+    .map((item) => ({
+      company_name: cleanString(item.company_name),
+      job_title: cleanString(item.job_title),
+      start_date: normalizeDate(item.start_date),
+      end_date: normalizeDate(item.end_date)
+    }))
+    .filter((item) => item.company_name || item.job_title || item.start_date || item.end_date);
 }
 
 async function getFullProfile(userId) {
-  return await Profile.findOne({
+  return Profile.findOne({
     where: { user_id: userId },
     include: [
       { model: Degree, as: 'degrees' },
@@ -53,40 +98,61 @@ async function getFullProfile(userId) {
   });
 }
 
-async function showProfile(req, res) {
-  try {
-    const userId = req.session.user.id;
-    const fullProfile = await getFullProfile(userId);
+async function syncChildRows(profileId, body) {
+  const degrees = normalizeDegrees(body.degrees);
+  const certifications = normalizeCertifications(body.certifications);
+  const licences = normalizeLicences(body.licences);
+  const courses = normalizeCourses(body.courses);
+  const employmentHistory = normalizeEmploymentHistory(body.employment_history);
 
-    if (!fullProfile) {
-      return res.redirect('/profile/create');
-    }
+  await Degree.destroy({ where: { profile_id: profileId } });
+  await Certification.destroy({ where: { profile_id: profileId } });
+  await Licence.destroy({ where: { profile_id: profileId } });
+  await Course.destroy({ where: { profile_id: profileId } });
+  await EmploymentHistory.destroy({ where: { profile_id: profileId } });
 
-    res.render('profile/show', {
-      user: req.session.user,
-      profile: fullProfile,
-      degrees: fullProfile.degrees || [],
-      certifications: fullProfile.certifications || [],
-      licences: fullProfile.licences || [],
-      courses: fullProfile.courses || [],
-      employmentHistory: fullProfile.employmentHistory || []
-    });
-  } catch (error) {
-    res.status(500).send('Failed to load profile.');
+  if (degrees.length) {
+    await Degree.bulkCreate(degrees.map((row) => ({ ...row, profile_id: profileId })));
+  }
+
+  if (certifications.length) {
+    await Certification.bulkCreate(certifications.map((row) => ({ ...row, profile_id: profileId })));
+  }
+
+  if (licences.length) {
+    await Licence.bulkCreate(licences.map((row) => ({ ...row, profile_id: profileId })));
+  }
+
+  if (courses.length) {
+    await Course.bulkCreate(courses.map((row) => ({ ...row, profile_id: profileId })));
+  }
+
+  if (employmentHistory.length) {
+    await EmploymentHistory.bulkCreate(
+      employmentHistory.map((row) => ({ ...row, profile_id: profileId }))
+    );
   }
 }
 
-function showCreateProfile(req, res) {
-  res.render('profile/form', {
-    error: null,
-    profile: {},
-    degrees: [],
-    certifications: [],
-    licences: [],
-    courses: [],
-    employmentHistory: [],
-    formMode: 'create'
-  });
+async function getMyProfile(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const profile = await getFullProfile(userId);
+
+    if (!profile) {
+      return jsonError(res, 404, 'Profile not found.');
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: 'Profile retrieved successfully.',
+      data: { profile }
+    });
+  } catch (error) {
+    return jsonError(res, 500, 'Failed to retrieve profile.', {
+      server: error.message
+    });
+  }
 }
 
 async function createProfile(req, res) {
@@ -95,7 +161,7 @@ async function createProfile(req, res) {
     const existingProfile = await Profile.findOne({ where: { user_id: userId } });
 
     if (existingProfile) {
-      return res.redirect('/profile');
+      return jsonError(res, 409, 'Profile already exists for this user.');
     }
 
     const {
@@ -110,138 +176,38 @@ async function createProfile(req, res) {
 
     const profile = await Profile.create({
       user_id: userId,
-      bio,
-      linkedin_url,
-      profile_image_path,
-      current_role,
-      current_company,
-      industry_sector,
-      graduation_date: graduation_date || null
+      bio: cleanString(bio),
+      linkedin_url: cleanString(linkedin_url),
+      profile_image_path: cleanString(profile_image_path),
+      current_role: cleanString(current_role),
+      current_company: cleanString(current_company),
+      industry_sector: cleanString(industry_sector),
+      graduation_date: normalizeDate(graduation_date)
     });
 
-    const degrees = normalizeRows(
-      ['degree_title', 'degree_institution_name', 'degree_official_degree_url', 'degree_completion_date'],
-      req.body
-    );
+    await syncChildRows(profile.id, req.body);
 
-    const certifications = normalizeRows(
-      ['cert_title', 'cert_provider', 'cert_course_url', 'cert_completion_date'],
-      req.body
-    );
-
-    const licences = normalizeRows(
-      ['licence_title', 'licence_provider', 'licence_body_url', 'licence_completion_date'],
-      req.body
-    );
-
-    const courses = normalizeRows(
-      ['course_title', 'course_provider', 'course_url', 'course_completion_date'],
-      req.body
-    );
-
-    const employmentHistory = normalizeRows(
-      ['job_company_name', 'job_title', 'job_industry_sector', 'job_start_date', 'job_end_date', 'job_is_current'],
-      req.body
-    );
-
-    for (const item of degrees) {
-      await Degree.create({
-        profile_id: profile.id,
-        title: item.degree_title,
-        institution_name: item.degree_institution_name,
-        official_degree_url: item.degree_official_degree_url,
-        completion_date: item.degree_completion_date || null
-      });
-    }
-
-    for (const item of certifications) {
-      await Certification.create({
-        profile_id: profile.id,
-        title: item.cert_title,
-        provider: item.cert_provider,
-        course_url: item.cert_course_url,
-        completion_date: item.cert_completion_date || null
-      });
-    }
-
-    for (const item of licences) {
-      await Licence.create({
-        profile_id: profile.id,
-        title: item.licence_title,
-        provider: item.licence_provider,
-        body_url: item.licence_body_url,
-        completion_date: item.licence_completion_date || null
-      });
-    }
-
-    for (const item of courses) {
-      await Course.create({
-        profile_id: profile.id,
-        title: item.course_title,
-        provider: item.course_provider,
-        course_url: item.course_url,
-        completion_date: item.course_completion_date || null
-      });
-    }
-
-    for (const item of employmentHistory) {
-      await EmploymentHistory.create({
-        profile_id: profile.id,
-        company_name: item.job_company_name,
-        job_title: item.job_title,
-        industry_sector: item.job_industry_sector,
-        start_date: item.job_start_date || null,
-        end_date: item.job_end_date || null,
-        is_current: item.job_is_current === 'on'
-      });
-    }
-
-    res.redirect('/profile');
-  } catch (error) {
-    res.status(500).render('profile/form', {
-      error: 'Failed to create profile.',
-      profile: req.body,
-      degrees: [],
-      certifications: [],
-      licences: [],
-      courses: [],
-      employmentHistory: [],
-      formMode: 'create'
-    });
-  }
-}
-
-async function showEditProfile(req, res) {
-  try {
-    const userId = req.session.user.id;
     const fullProfile = await getFullProfile(userId);
 
-    if (!fullProfile) {
-      return res.redirect('/profile/create');
-    }
-
-    res.render('profile/form', {
-      error: null,
-      profile: fullProfile,
-      degrees: fullProfile.degrees || [],
-      certifications: fullProfile.certifications || [],
-      licences: fullProfile.licences || [],
-      courses: fullProfile.courses || [],
-      employmentHistory: fullProfile.employmentHistory || [],
-      formMode: 'edit'
+    return res.status(201).json({
+      success: true,
+      message: 'Profile created successfully.',
+      data: { profile: fullProfile }
     });
   } catch (error) {
-    res.status(500).send('Failed to load profile for editing.');
+    return jsonError(res, 500, 'Failed to create profile.', {
+      server: error.message
+    });
   }
 }
 
 async function updateProfile(req, res) {
   try {
     const userId = req.session.user.id;
-    const existingProfile = await Profile.findOne({ where: { user_id: userId } });
+    const profile = await Profile.findOne({ where: { user_id: userId } });
 
-    if (!existingProfile) {
-      return res.redirect('/profile/create');
+    if (!profile) {
+      return jsonError(res, 404, 'Profile not found.');
     }
 
     const {
@@ -254,109 +220,57 @@ async function updateProfile(req, res) {
       graduation_date
     } = req.body;
 
-    await existingProfile.update({
-      bio,
-      linkedin_url,
-      profile_image_path,
-      current_role,
-      current_company,
-      industry_sector,
-      graduation_date: graduation_date || null
+    await profile.update({
+      bio: cleanString(bio),
+      linkedin_url: cleanString(linkedin_url),
+      profile_image_path: cleanString(profile_image_path),
+      current_role: cleanString(current_role),
+      current_company: cleanString(current_company),
+      industry_sector: cleanString(industry_sector),
+      graduation_date: normalizeDate(graduation_date)
     });
 
-    await Degree.destroy({ where: { profile_id: existingProfile.id } });
-    await Certification.destroy({ where: { profile_id: existingProfile.id } });
-    await Licence.destroy({ where: { profile_id: existingProfile.id } });
-    await Course.destroy({ where: { profile_id: existingProfile.id } });
-    await EmploymentHistory.destroy({ where: { profile_id: existingProfile.id } });
+    await syncChildRows(profile.id, req.body);
 
-    const degrees = normalizeRows(
-      ['degree_title', 'degree_institution_name', 'degree_official_degree_url', 'degree_completion_date'],
-      req.body
-    );
+    const fullProfile = await getFullProfile(userId);
 
-    const certifications = normalizeRows(
-      ['cert_title', 'cert_provider', 'cert_course_url', 'cert_completion_date'],
-      req.body
-    );
-
-    const licences = normalizeRows(
-      ['licence_title', 'licence_provider', 'licence_body_url', 'licence_completion_date'],
-      req.body
-    );
-
-    const courses = normalizeRows(
-      ['course_title', 'course_provider', 'course_url', 'course_completion_date'],
-      req.body
-    );
-
-    const employmentHistory = normalizeRows(
-      ['job_company_name', 'job_title', 'job_industry_sector', 'job_start_date', 'job_end_date', 'job_is_current'],
-      req.body
-    );
-
-    for (const item of degrees) {
-      await Degree.create({
-        profile_id: existingProfile.id,
-        title: item.degree_title,
-        institution_name: item.degree_institution_name,
-        official_degree_url: item.degree_official_degree_url,
-        completion_date: item.degree_completion_date || null
-      });
-    }
-
-    for (const item of certifications) {
-      await Certification.create({
-        profile_id: existingProfile.id,
-        title: item.cert_title,
-        provider: item.cert_provider,
-        course_url: item.cert_course_url,
-        completion_date: item.cert_completion_date || null
-      });
-    }
-
-    for (const item of licences) {
-      await Licence.create({
-        profile_id: existingProfile.id,
-        title: item.licence_title,
-        provider: item.licence_provider,
-        body_url: item.licence_body_url,
-        completion_date: item.licence_completion_date || null
-      });
-    }
-
-    for (const item of courses) {
-      await Course.create({
-        profile_id: existingProfile.id,
-        title: item.course_title,
-        provider: item.course_provider,
-        course_url: item.course_url,
-        completion_date: item.course_completion_date || null
-      });
-    }
-
-    for (const item of employmentHistory) {
-      await EmploymentHistory.create({
-        profile_id: existingProfile.id,
-        company_name: item.job_company_name,
-        job_title: item.job_title,
-        industry_sector: item.job_industry_sector,
-        start_date: item.job_start_date || null,
-        end_date: item.job_end_date || null,
-        is_current: item.job_is_current === 'on'
-      });
-    }
-
-    res.redirect('/profile');
+    return res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully.',
+      data: { profile: fullProfile }
+    });
   } catch (error) {
-    res.status(500).send('Failed to update profile.');
+    return jsonError(res, 500, 'Failed to update profile.', {
+      server: error.message
+    });
+  }
+}
+
+async function deleteProfile(req, res) {
+  try {
+    const userId = req.session.user.id;
+    const profile = await Profile.findOne({ where: { user_id: userId } });
+
+    if (!profile) {
+      return jsonError(res, 404, 'Profile not found.');
+    }
+
+    await profile.destroy();
+
+    return res.status(200).json({
+      success: true,
+      message: 'Profile deleted successfully.'
+    });
+  } catch (error) {
+    return jsonError(res, 500, 'Failed to delete profile.', {
+      server: error.message
+    });
   }
 }
 
 module.exports = {
-  showProfile,
-  showCreateProfile,
+  getMyProfile,
   createProfile,
-  showEditProfile,
-  updateProfile
+  updateProfile,
+  deleteProfile
 };
