@@ -17,6 +17,10 @@ const {
   EmailVerificationToken,
   PasswordResetToken
 } = require('./authToken');
+const { 
+  ApiKey, 
+  ApiLog 
+} = require('./apiKey');
 
 User.hasOne(Profile, {
   foreignKey: 'user_id',
@@ -150,6 +154,28 @@ PasswordResetToken.belongsTo(User, {
   as: 'user'
 });
 
+User.hasMany(ApiKey, {
+  foreignKey: 'user_id',
+  as: 'apiKeys',
+  onDelete: 'CASCADE'
+});
+
+ApiKey.belongsTo(User, {
+  foreignKey: 'user_id',
+  as: 'user'
+});
+
+ApiKey.hasMany(ApiLog, {
+  foreignKey: 'api_key_id',
+  as: 'logs',
+  onDelete: 'CASCADE'
+});
+
+ApiLog.belongsTo(ApiKey, {
+  foreignKey: 'api_key_id',
+  as: 'apiKey'
+});
+
 module.exports = {
   sequelize,
   User,
@@ -163,5 +189,7 @@ module.exports = {
   FeaturedHistory,
   AlumniEvent,
   EmailVerificationToken,
-  PasswordResetToken
+  PasswordResetToken,
+  ApiKey,
+  ApiLog
 };

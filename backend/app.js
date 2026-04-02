@@ -11,6 +11,8 @@ var authRouter = require('./routes/auth');
 var profileRouter = require('./routes/profile');
 var bidRouter = require('./routes/bid');
 var publicRouter = require('./routes/public');
+var apiKeyRouter = require('./routes/apiKey');
+var clientRouter = require('./routes/client');
 
 var app = express();
 
@@ -39,6 +41,8 @@ app.use('/api/auth', authRouter);
 app.use('/api/profile', profileRouter);
 app.use('/api/bids', bidRouter);
 app.use('/api/public', publicRouter);
+app.use('/api/keys', apiKeyRouter);
+app.use('/api/client', clientRouter);
 
 app.use(function(req, res, next) {
   next(createError(404));

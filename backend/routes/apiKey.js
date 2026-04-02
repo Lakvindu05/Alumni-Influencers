@@ -1,0 +1,11 @@
+const express = require('express');
+const router = express.Router();
+const apiKeyController = require('../controllers/apiKey');
+const { requireAuth } = require('../middleware/auth');
+
+router.post('/', requireAuth, apiKeyController.createApiKey);
+router.get('/', requireAuth, apiKeyController.listMyApiKeys);
+router.get('/usage', requireAuth, apiKeyController.getMyApiUsage);
+router.delete('/:id', requireAuth, apiKeyController.revokeApiKey);
+
+module.exports = router;
