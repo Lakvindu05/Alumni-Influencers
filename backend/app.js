@@ -4,6 +4,10 @@ var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
 var session = require('express-session');
+
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./config/swagger');
+
 require('dotenv').config();
 
 var indexRouter = require('./routes/index');
@@ -43,6 +47,8 @@ app.use('/api/bids', bidRouter);
 app.use('/api/public', publicRouter);
 app.use('/api/keys', apiKeyRouter);
 app.use('/api/client', clientRouter);
+
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use(function(req, res, next) {
   next(createError(404));
