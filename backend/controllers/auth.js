@@ -8,6 +8,11 @@ const {
   PasswordResetToken
 } = require('../models/authToken');
 
+const {
+  sendVerificationEmail,
+  sendResetPasswordEmail
+} = require('../services/email');
+
 const VERIFICATION_TOKEN_HOURS = 24;
 const RESET_TOKEN_HOURS = 1;
 const BCRYPT_ROUNDS = 10;
@@ -32,7 +37,7 @@ function sanitizeUser(user) {
 }
 
 function isUniversityEmail(email) {
-  const allowedDomains = ['eastminster.ac.uk'];
+  const allowedDomains = ['eastminster.ac.uk','gmail.com'];
   const domain = email.split('@')[1]?.toLowerCase();
   return allowedDomains.includes(domain);
 }
@@ -107,6 +112,8 @@ async function register(req, res) {
       token_hash: tokenHash,
       expires_at: getExpiryDate(VERIFICATION_TOKEN_HOURS)
     });
+
+    await sendVerificationEmail(user.email, rawToken, user.first_name);
 
     return res.status(201).json({
       success: true,
@@ -204,6 +211,8 @@ async function resendVerification(req, res) {
       token_hash: tokenHash,
       expires_at: getExpiryDate(VERIFICATION_TOKEN_HOURS)
     });
+
+    await sendVerificationEmail(user.email, rawToken, user.first_name);
 
     return res.status(200).json({
       success: true,
@@ -325,6 +334,8 @@ async function forgotPassword(req, res) {
       token_hash: tokenHash,
       expires_at: getExpiryDate(RESET_TOKEN_HOURS)
     });
+
+    await sendResetPasswordEmail(user.email, rawToken, user.first_name);
 
     return res.status(200).json({
       success: true,
