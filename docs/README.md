@@ -191,7 +191,7 @@ mysql -u root -p < database/schema.sql
 | Table | Purpose |
 |---|---|
 | users | Registered alumni accounts |
-| alumni_profiles | Profile data linked one-to-one with users |
+| alumni_profiles | Profile data linked one-to-one with users (bio, role, company, industry_sector, programme, graduation_date) |
 | degrees | Academic degree records per profile |
 | certifications | Professional certifications per profile |
 | licences | Licences per profile |
@@ -237,7 +237,7 @@ DEBUG=backend:* npm start
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| POST | `/api/profile` | Session | Create alumni profile |
+| POST | `/api/profile` | Session | Create alumni profile (accepts: bio, linkedin_url, current_role, current_company, industry_sector, programme, graduation_date, degrees, certifications, licences, courses, employment_history) |
 | GET | `/api/profile/me` | Session | Get own profile with all child records |
 | PUT | `/api/profile/me` | Session | Update profile and child records |
 | DELETE | `/api/profile/me` | Session | Delete profile |
