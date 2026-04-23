@@ -21,6 +21,7 @@ CREATE TABLE alumni_profiles (
     current_role VARCHAR(150),
     current_company VARCHAR(150),
     industry_sector VARCHAR(150),
+    programme VARCHAR(150),
     graduation_date DATE,
     created_on DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     modified_on DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,

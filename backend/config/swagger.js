@@ -148,6 +148,7 @@ const swaggerDocument = {
           current_role: { type: 'string', example: 'Student Developer' },
           current_company: { type: 'string', example: 'TechincGlobal' },
           industry_sector: { type: 'string', example: 'Software' },
+          programme: { type: 'string', example: 'BSc Computer Science' },
           graduation_date: { type: 'string', format: 'date', example: '2026-06-30' },
           degrees: {
             type: 'array',
@@ -357,6 +358,7 @@ const swaggerDocument = {
           current_role: { type: 'string', example: 'Student Developer' },
           current_company: { type: 'string', example: 'TechincGlobal' },
           industry_sector: { type: 'string', example: 'Software' },
+          programme: { type: 'string', example: 'BSc Computer Science' },
           graduation_date: { type: 'string', format: 'date', example: '2026-06-30' },
           degrees: {
             type: 'array',

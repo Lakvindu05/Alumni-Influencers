@@ -171,6 +171,7 @@ async function createProfile(req, res) {
       current_role,
       current_company,
       industry_sector,
+      programme,
       graduation_date
     } = req.body;
 
@@ -182,6 +183,7 @@ async function createProfile(req, res) {
       current_role: cleanString(current_role),
       current_company: cleanString(current_company),
       industry_sector: cleanString(industry_sector),
+      programme: cleanString(programme),
       graduation_date: normalizeDate(graduation_date)
     });
 
@@ -217,6 +219,7 @@ async function updateProfile(req, res) {
       current_role,
       current_company,
       industry_sector,
+      programme,
       graduation_date
     } = req.body;
 
@@ -227,6 +230,7 @@ async function updateProfile(req, res) {
       current_role: cleanString(current_role),
       current_company: cleanString(current_company),
       industry_sector: cleanString(industry_sector),
+      programme: cleanString(programme),
       graduation_date: normalizeDate(graduation_date)
     });
 

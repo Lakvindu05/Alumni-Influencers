@@ -32,6 +32,9 @@ const Profile = sequelize.define(
     industry_sector: {
       type: DataTypes.STRING(150)
     },
+    programme: {
+      type: DataTypes.STRING(150)
+    },
     graduation_date: {
       type: DataTypes.DATEONLY
     },
