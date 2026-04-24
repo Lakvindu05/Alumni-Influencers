@@ -16,6 +16,7 @@ var bidRouter = require('./routes/bid');
 var publicRouter = require('./routes/public');
 var apiKeyRouter = require('./routes/apiKey');
 var clientRouter = require('./routes/client');
+var analyticsRouter = require('./routes/analytics');
 
 var app = express();
 
@@ -44,6 +45,7 @@ app.use('/api/bids', bidRouter);
 app.use('/api/public', publicRouter);
 app.use('/api/keys', apiKeyRouter);
 app.use('/api/client', clientRouter);
+app.use('/api/analytics', analyticsRouter);
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 

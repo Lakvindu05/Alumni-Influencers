@@ -18,7 +18,8 @@ const swaggerDocument = {
     { name: 'Bids', description: 'Blind bidding and auction finalization' },
     { name: 'Public API', description: 'Open public endpoints' },
     { name: 'API Keys', description: 'API key creation and management' },
-    { name: 'Client API', description: 'Bearer-token protected client endpoints' }
+    { name: 'Client API', description: 'Bearer-token protected client endpoints' },
+    { name: 'Analytics', description: 'University analytics dashboard endpoints (bearer token required)' }
   ],
   components: {
     securitySchemes: {
@@ -1238,6 +1239,113 @@ const swaggerDocument = {
               }
             }
           }
+        }
+      }
+    },
+
+    '/api/analytics/overview': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get overview statistics (total users, profiles, bids)',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Overview stats returned' },
+          401: { description: 'Invalid or missing bearer token' }
+        }
+      }
+    },
+
+    '/api/analytics/alumni': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'List alumni profiles with optional filters',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { in: 'query', name: 'programme', schema: { type: 'string' }, example: 'BSc Computer Science' },
+          { in: 'query', name: 'graduation_year', schema: { type: 'integer' }, example: 2025 },
+          { in: 'query', name: 'industry_sector', schema: { type: 'string' }, example: 'Software' }
+        ],
+        responses: {
+          200: { description: 'Alumni list returned' },
+          401: { description: 'Invalid or missing bearer token' }
+        }
+      }
+    },
+
+    '/api/analytics/skills-gap': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get most common certifications, courses and licences acquired by alumni',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { in: 'query', name: 'programme', schema: { type: 'string' }, example: 'BSc Computer Science' },
+          { in: 'query', name: 'graduation_year', schema: { type: 'integer' }, example: 2025 }
+        ],
+        responses: {
+          200: { description: 'Skills gap data returned' },
+          401: { description: 'Invalid or missing bearer token' }
+        }
+      }
+    },
+
+    '/api/analytics/employment-by-sector': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get alumni count grouped by industry sector',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { in: 'query', name: 'programme', schema: { type: 'string' } },
+          { in: 'query', name: 'graduation_year', schema: { type: 'integer' } }
+        ],
+        responses: {
+          200: { description: 'Sector breakdown returned' },
+          401: { description: 'Invalid or missing bearer token' }
+        }
+      }
+    },
+
+    '/api/analytics/job-titles': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get most common job titles held by alumni',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { in: 'query', name: 'programme', schema: { type: 'string' } },
+          { in: 'query', name: 'graduation_year', schema: { type: 'integer' } },
+          { in: 'query', name: 'limit', schema: { type: 'integer', default: 10 } }
+        ],
+        responses: {
+          200: { description: 'Job titles returned' },
+          401: { description: 'Invalid or missing bearer token' }
+        }
+      }
+    },
+
+    '/api/analytics/top-employers': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get top employers by number of alumni employed',
+        security: [{ bearerAuth: [] }],
+        parameters: [
+          { in: 'query', name: 'programme', schema: { type: 'string' } },
+          { in: 'query', name: 'graduation_year', schema: { type: 'integer' } },
+          { in: 'query', name: 'limit', schema: { type: 'integer', default: 10 } }
+        ],
+        responses: {
+          200: { description: 'Top employers returned' },
+          401: { description: 'Invalid or missing bearer token' }
+        }
+      }
+    },
+
+    '/api/analytics/programmes': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Get distinct list of all programmes for filter dropdowns',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Programme list returned' },
+          401: { description: 'Invalid or missing bearer token' }
         }
       }
     },
