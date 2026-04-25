@@ -23,7 +23,27 @@ router.post('/login', async (req, res) => {
 
 router.get('/register', (req, res) => {
   if (req.session.user) return res.redirect('/dashboard');
-  res.render('register', { error: null });
+  res.render('register', { error: null, success: null });
+});
+
+router.post('/register', async (req, res) => {
+  try {
+    const { first_name, last_name, email, password, confirm_password } = req.body;
+
+    if (password !== confirm_password) {
+      return res.render('register', { error: 'Passwords do not match.', success: null });
+    }
+
+    await axios.post(`${API}/api/auth/register`, { first_name, last_name, email, password });
+
+    res.render('register', {
+      error: null,
+      success: 'Account created! Check your email to verify before logging in.'
+    });
+  } catch (err) {
+    const message = err.response?.data?.message || 'Registration failed. Please try again.';
+    res.render('register', { error: message, success: null });
+  }
 });
 
 router.get('/logout', (req, res) => {

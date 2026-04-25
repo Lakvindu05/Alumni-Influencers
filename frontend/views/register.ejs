@@ -1,0 +1,51 @@
+<%- include('partials/head', { title: 'Register' }) %>
+
+<div class="auth-wrapper">
+  <div class="auth-card">
+    <h2>Create an account</h2>
+    <p class="subtitle">Register for the University Analytics Dashboard</p>
+
+    <% if (error) { %>
+      <div class="alert alert-error"><%= error %></div>
+    <% } %>
+
+    <% if (success) { %>
+      <div class="alert alert-success"><%= success %></div>
+    <% } %>
+
+    <% if (!success) { %>
+    <form method="POST" action="/register">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="first_name">First Name</label>
+          <input type="text" id="first_name" name="first_name" placeholder="Jane" required>
+        </div>
+        <div class="form-group">
+          <label for="last_name">Last Name</label>
+          <input type="text" id="last_name" name="last_name" placeholder="Smith" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="email">University Email</label>
+        <input type="email" id="email" name="email" placeholder="you@eastminster.ac.uk" required>
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Min 8 chars, 1 number" required>
+      </div>
+      <div class="form-group">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" name="confirm_password" placeholder="••••••••" required>
+      </div>
+      <button type="submit" class="btn btn-primary">Create Account</button>
+    </form>
+    <% } %>
+
+    <div class="auth-footer">
+      Already have an account? <a href="/login">Sign in</a>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

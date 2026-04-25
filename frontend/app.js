@@ -27,9 +27,14 @@ app.get('/', (req, res) => {
   res.redirect('/login');
 });
 
+function requireAuth(req, res, next) {
+  if (!req.session.user) return res.redirect('/login');
+  next();
+}
+
 app.use('/', authRouter);
-app.use('/dashboard', dashboardRouter);
-app.use('/alumni', alumniRouter);
+app.use('/dashboard', requireAuth, dashboardRouter);
+app.use('/alumni', requireAuth, alumniRouter);
 
 app.use((req, res) => {
   res.status(404).render('error', { message: 'Page not found' });

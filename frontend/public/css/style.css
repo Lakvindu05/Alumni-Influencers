@@ -34,12 +34,13 @@ nav .logout { color: #ff6b6b; }
   border-radius: 10px;
   box-shadow: 0 4px 20px rgba(0,0,0,0.08);
   width: 100%;
-  max-width: 420px;
+  max-width: 460px;
 }
 .auth-card h2 { margin-bottom: 0.4rem; font-size: 1.5rem; }
 .auth-card p.subtitle { color: #888; font-size: 0.875rem; margin-bottom: 1.5rem; }
 
 /* FORMS */
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
 .form-group { margin-bottom: 1rem; }
 .form-group label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.35rem; }
 .form-group input {
@@ -113,6 +114,14 @@ nav .logout { color: #ff6b6b; }
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
 }
 .chart-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 1rem; color: #444; }
+
+.rank-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.rank-table thead { background: #f8f9fa; }
+.rank-table thead th { padding: 0.5rem 0.75rem; text-align: left; font-size: 0.75rem; font-weight: 600; color: #888; text-transform: uppercase; letter-spacing: 0.4px; }
+.rank-table tbody tr:hover { background: #f8f9fa; }
+.rank-table tbody td { padding: 0.55rem 0.75rem; border-bottom: 1px solid #f0f0f0; }
+.rank-num { color: #bbb; font-weight: 600; width: 28px; }
+.no-data { color: #bbb; font-size: 0.85rem; padding: 1rem 0; }
 
 /* ALUMNI TABLE */
 .filter-bar {

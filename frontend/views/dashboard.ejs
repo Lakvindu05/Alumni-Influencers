@@ -1,7 +1,141 @@
 <%- include('partials/head', { title: 'Dashboard' }) %>
 <%- include('partials/nav') %>
+
 <div class="page-wrapper">
-  <p class="page-title">Dashboard — coming soon</p>
+  <p class="page-title">Welcome back, <%= user.first_name %></p>
+
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <% if (overview) { %>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="label">Total Users</div>
+      <div class="value"><%= overview.total_users %></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Verified Users</div>
+      <div class="value"><%= overview.verified_users %></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Alumni Profiles</div>
+      <div class="value"><%= overview.total_profiles %></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Total Bids</div>
+      <div class="value"><%= overview.total_bids %></div>
+    </div>
+  </div>
+  <% } %>
+
+  <div class="charts-grid">
+
+    <div class="chart-card">
+      <h3>Employment by Sector</h3>
+      <canvas id="sectorChart" height="260"></canvas>
+    </div>
+
+    <div class="chart-card">
+      <h3>Top Employers</h3>
+      <% if (employers.length) { %>
+        <table class="rank-table">
+          <thead><tr><th>#</th><th>Company</th><th>Count</th></tr></thead>
+          <tbody>
+            <% employers.forEach((e, i) => { %>
+              <tr>
+                <td class="rank-num"><%= i + 1 %></td>
+                <td><%= e.company %></td>
+                <td><span class="badge"><%= e.count %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %><p class="no-data">No data yet.</p><% } %>
+    </div>
+
+    <div class="chart-card">
+      <h3>Top Job Titles</h3>
+      <% if (jobTitles.length) { %>
+        <table class="rank-table">
+          <thead><tr><th>#</th><th>Title</th><th>Count</th></tr></thead>
+          <tbody>
+            <% jobTitles.forEach((j, i) => { %>
+              <tr>
+                <td class="rank-num"><%= i + 1 %></td>
+                <td><%= j.title %></td>
+                <td><span class="badge"><%= j.count %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %><p class="no-data">No data yet.</p><% } %>
+    </div>
+
+    <div class="chart-card">
+      <h3>Top Certifications</h3>
+      <% if (certifications.length) { %>
+        <table class="rank-table">
+          <thead><tr><th>#</th><th>Certification</th><th>Provider</th><th>Count</th></tr></thead>
+          <tbody>
+            <% certifications.forEach((c, i) => { %>
+              <tr>
+                <td class="rank-num"><%= i + 1 %></td>
+                <td><%= c.title %></td>
+                <td style="color:#888; font-size:0.8rem"><%= c.provider || '—' %></td>
+                <td><span class="badge"><%= c.count %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %><p class="no-data">No data yet.</p><% } %>
+    </div>
+
+    <div class="chart-card">
+      <h3>Top Courses</h3>
+      <% if (courses.length) { %>
+        <table class="rank-table">
+          <thead><tr><th>#</th><th>Course</th><th>Provider</th><th>Count</th></tr></thead>
+          <tbody>
+            <% courses.forEach((c, i) => { %>
+              <tr>
+                <td class="rank-num"><%= i + 1 %></td>
+                <td><%= c.title %></td>
+                <td style="color:#888; font-size:0.8rem"><%= c.provider || '—' %></td>
+                <td><span class="badge"><%= c.count %></span></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      <% } else { %><p class="no-data">No data yet.</p><% } %>
+    </div>
+
+  </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const sectors = <%- JSON.stringify(sectors) %>;
+
+  if (sectors.length) {
+    new Chart(document.getElementById('sectorChart'), {
+      type: 'doughnut',
+      data: {
+        labels: sectors.map(s => s.sector),
+        datasets: [{
+          data: sectors.map(s => s.count),
+          backgroundColor: [
+            '#4361ee','#4cc9f0','#f72585','#7209b7','#fb8500',
+            '#06d6a0','#e63946','#3f37c9','#ffb703','#2ec4b6'
+          ]
+        }]
+      },
+      options: {
+        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+      }
+    });
+  }
+</script>
+
 </body>
 </html>

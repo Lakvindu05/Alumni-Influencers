@@ -1,0 +1,93 @@
+<%- include('partials/head', { title: 'View Alumni' }) %>
+<%- include('partials/nav') %>
+
+<div class="page-wrapper">
+  <p class="page-title">Alumni Directory</p>
+
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <form method="GET" action="/alumni" class="filter-bar">
+    <select name="programme">
+      <option value="">All Programmes</option>
+      <% programmes.forEach(p => { %>
+        <option value="<%= p %>" <%= filters.programme === p ? 'selected' : '' %>><%= p %></option>
+      <% }) %>
+    </select>
+
+    <input
+      type="number"
+      name="graduation_year"
+      placeholder="Graduation Year"
+      value="<%= filters.graduation_year %>"
+      min="1990"
+      max="<%= new Date().getFullYear() %>"
+      style="width:160px"
+    >
+
+    <input
+      type="text"
+      name="industry_sector"
+      placeholder="Industry Sector"
+      value="<%= filters.industry_sector %>"
+      style="width:180px"
+    >
+
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a href="/alumni" class="btn btn-outline btn-sm">Clear</a>
+  </form>
+
+  <p style="margin-bottom:0.75rem; font-size:0.875rem; color:#666;">
+    Showing <strong><%= total %></strong> alumni
+  </p>
+
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Programme</th>
+          <th>Grad Year</th>
+          <th>Current Role</th>
+          <th>Company</th>
+          <th>Industry</th>
+          <th>LinkedIn</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (alumni.length === 0) { %>
+          <tr>
+            <td colspan="7" style="text-align:center; color:#999; padding:2rem;">No alumni found.</td>
+          </tr>
+        <% } %>
+        <% alumni.forEach(a => { %>
+          <tr>
+            <td><%= a.user.first_name %> <%= a.user.last_name %></td>
+            <td><%= a.programme || '—' %></td>
+            <td><%= a.graduation_date ? a.graduation_date.substring(0, 4) : '—' %></td>
+            <td><%= a.current_role || '—' %></td>
+            <td><%= a.current_company || '—' %></td>
+            <td>
+              <% if (a.industry_sector) { %>
+                <span class="badge"><%= a.industry_sector %></span>
+              <% } else { %>
+                —
+              <% } %>
+            </td>
+            <td>
+              <% if (a.linkedin_url) { %>
+                <a href="<%= a.linkedin_url %>" target="_blank" rel="noopener" style="color:#4361ee; font-size:0.8rem;">View</a>
+              <% } else { %>
+                —
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</body>
+</html>
