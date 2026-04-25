@@ -1,0 +1,151 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #f0f2f5;
+  color: #333;
+}
+
+/* NAV */
+nav {
+  background: #1a1a2e;
+  color: #fff;
+  padding: 0 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+}
+nav .brand { font-size: 1.1rem; font-weight: 600; letter-spacing: 0.5px; }
+nav a { color: #ccc; text-decoration: none; margin-left: 1.5rem; font-size: 0.9rem; }
+nav a:hover { color: #fff; }
+nav .logout { color: #ff6b6b; }
+
+/* AUTH PAGES */
+.auth-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.auth-card {
+  background: #fff;
+  padding: 2.5rem 2rem;
+  border-radius: 10px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  width: 100%;
+  max-width: 420px;
+}
+.auth-card h2 { margin-bottom: 0.4rem; font-size: 1.5rem; }
+.auth-card p.subtitle { color: #888; font-size: 0.875rem; margin-bottom: 1.5rem; }
+
+/* FORMS */
+.form-group { margin-bottom: 1rem; }
+.form-group label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.35rem; }
+.form-group input {
+  width: 100%;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  transition: border 0.2s;
+}
+.form-group input:focus { outline: none; border-color: #4361ee; }
+
+.btn {
+  display: inline-block;
+  padding: 0.65rem 1.5rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: opacity 0.2s;
+}
+.btn:hover { opacity: 0.88; }
+.btn-primary { background: #4361ee; color: #fff; width: 100%; }
+.btn-sm { padding: 0.4rem 0.9rem; font-size: 0.8rem; }
+.btn-outline { background: transparent; border: 1px solid #4361ee; color: #4361ee; }
+
+.alert {
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+.alert-error { background: #fff0f0; border: 1px solid #ffcccc; color: #cc0000; }
+.alert-success { background: #f0fff4; border: 1px solid #b3f0c8; color: #1a7a3a; }
+
+.auth-footer { text-align: center; margin-top: 1.2rem; font-size: 0.85rem; color: #888; }
+.auth-footer a { color: #4361ee; text-decoration: none; }
+
+/* DASHBOARD LAYOUT */
+.page-wrapper { padding: 1.5rem 2rem; }
+.page-title { font-size: 1.4rem; font-weight: 600; margin-bottom: 1.5rem; }
+
+/* STAT CARDS */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+.stat-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.2rem 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.stat-card .label { font-size: 0.8rem; color: #888; text-transform: uppercase; letter-spacing: 0.5px; }
+.stat-card .value { font-size: 2rem; font-weight: 700; color: #1a1a2e; margin-top: 0.3rem; }
+
+/* CHARTS */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+.chart-card {
+  background: #fff;
+  border-radius: 10px;
+  padding: 1.2rem 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.chart-card h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 1rem; color: #444; }
+
+/* ALUMNI TABLE */
+.filter-bar {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+  align-items: flex-end;
+}
+.filter-bar select, .filter-bar input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  background: #fff;
+}
+.table-card {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  overflow: hidden;
+}
+table { width: 100%; border-collapse: collapse; }
+thead { background: #1a1a2e; color: #fff; }
+thead th { padding: 0.8rem 1rem; text-align: left; font-size: 0.8rem; font-weight: 500; letter-spacing: 0.5px; }
+tbody tr:nth-child(even) { background: #f8f9fa; }
+tbody td { padding: 0.75rem 1rem; font-size: 0.875rem; border-bottom: 1px solid #f0f0f0; }
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  background: #e8ecff;
+  color: #4361ee;
+}
