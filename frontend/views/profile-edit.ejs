@@ -1,0 +1,56 @@
+<%- include('partials/head', { title: 'Edit Profile' }) %>
+<%- include('partials/nav') %>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <p class="page-title">Edit Profile</p>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <div class="chart-card" style="max-width:640px">
+    <form method="POST" action="/profile/edit">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Current Role</label>
+          <input type="text" name="current_role" value="<%= profile.current_role || '' %>" placeholder="e.g. Software Engineer">
+        </div>
+        <div class="form-group">
+          <label>Current Company</label>
+          <input type="text" name="current_company" value="<%= profile.current_company || '' %>" placeholder="e.g. Google">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Programme</label>
+          <input type="text" name="programme" value="<%= profile.programme || '' %>" placeholder="e.g. Computer Science">
+        </div>
+        <div class="form-group">
+          <label>Graduation Date</label>
+          <input type="date" name="graduation_date" value="<%= profile.graduation_date ? profile.graduation_date.substring(0,10) : '' %>">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Industry Sector</label>
+        <input type="text" name="industry_sector" value="<%= profile.industry_sector || '' %>" placeholder="e.g. Technology">
+      </div>
+      <div class="form-group">
+        <label>LinkedIn URL</label>
+        <input type="url" name="linkedin_url" value="<%= profile.linkedin_url || '' %>" placeholder="https://linkedin.com/in/...">
+      </div>
+      <div class="form-group">
+        <label>Bio</label>
+        <textarea name="bio" rows="4" placeholder="A short bio about yourself..."><%= profile.bio || '' %></textarea>
+      </div>
+      <div style="display:flex; gap:0.75rem">
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+        <a href="/profile" class="btn btn-outline">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+</body>
+</html>

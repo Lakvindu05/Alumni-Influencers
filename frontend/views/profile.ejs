@@ -1,0 +1,188 @@
+<%- include('partials/head', { title: 'My Profile' }) %>
+<%- include('partials/nav') %>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <p class="page-title">My Profile</p>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+
+  <% if (!profile) { %>
+
+    <div class="profile-empty">
+      <h3>You don't have a profile yet.</h3>
+      <p>Fill in your details below to create one.</p>
+    </div>
+
+    <div class="chart-card" style="max-width:600px">
+      <h3>Create Profile</h3>
+      <form method="POST" action="/profile">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Current Role</label>
+            <input type="text" name="current_role" placeholder="e.g. Software Engineer">
+          </div>
+          <div class="form-group">
+            <label>Current Company</label>
+            <input type="text" name="current_company" placeholder="e.g. Google">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Programme</label>
+            <input type="text" name="programme" placeholder="e.g. Computer Science">
+          </div>
+          <div class="form-group">
+            <label>Graduation Date</label>
+            <input type="date" name="graduation_date">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Industry Sector</label>
+          <input type="text" name="industry_sector" placeholder="e.g. Technology">
+        </div>
+        <div class="form-group">
+          <label>LinkedIn URL</label>
+          <input type="url" name="linkedin_url" placeholder="https://linkedin.com/in/...">
+        </div>
+        <div class="form-group">
+          <label>Bio</label>
+          <textarea name="bio" rows="3" placeholder="A short bio about yourself..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Profile</button>
+      </form>
+    </div>
+
+  <% } else { %>
+
+    <div class="profile-header-card">
+      <div class="profile-avatar"><%= user.first_name.charAt(0) %><%= user.last_name.charAt(0) %></div>
+      <div class="profile-header-info">
+        <h2><%= user.first_name %> <%= user.last_name %></h2>
+        <p class="profile-role"><%= profile.current_role || 'No role set' %><% if (profile.current_company) { %> · <%= profile.current_company %><% } %></p>
+        <p class="profile-meta"><%= user.email %></p>
+      </div>
+      <a href="/profile/edit" class="btn btn-outline btn-sm">Edit Profile</a>
+    </div>
+
+    <div class="profile-grid">
+
+      <div class="chart-card">
+        <h3>Details</h3>
+        <dl class="profile-dl">
+          <dt>Programme</dt><dd><%= profile.programme || '—' %></dd>
+          <dt>Graduation</dt><dd><%= profile.graduation_date ? profile.graduation_date.substring(0,10) : '—' %></dd>
+          <dt>Industry</dt><dd><%= profile.industry_sector || '—' %></dd>
+          <dt>LinkedIn</dt>
+          <dd>
+            <% if (profile.linkedin_url) { %>
+              <a href="<%= profile.linkedin_url %>" target="_blank" rel="noopener">View Profile</a>
+            <% } else { %>—<% } %>
+          </dd>
+        </dl>
+        <% if (profile.bio) { %>
+          <p class="profile-bio"><%= profile.bio %></p>
+        <% } %>
+      </div>
+
+      <% if (profile.employmentHistory && profile.employmentHistory.length) { %>
+      <div class="chart-card">
+        <h3>Employment History</h3>
+        <table class="rank-table">
+          <thead><tr><th>Company</th><th>Role</th><th>From</th><th>To</th></tr></thead>
+          <tbody>
+            <% profile.employmentHistory.forEach(e => { %>
+              <tr>
+                <td><%= e.company_name || '—' %></td>
+                <td><%= e.job_title || '—' %></td>
+                <td><%= e.start_date ? e.start_date.substring(0,7) : '—' %></td>
+                <td><%= e.end_date ? e.end_date.substring(0,7) : 'Present' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+
+      <% if (profile.degrees && profile.degrees.length) { %>
+      <div class="chart-card">
+        <h3>Education</h3>
+        <table class="rank-table">
+          <thead><tr><th>Degree</th><th>Institution</th><th>Completed</th></tr></thead>
+          <tbody>
+            <% profile.degrees.forEach(d => { %>
+              <tr>
+                <td><%= d.title || '—' %></td>
+                <td><%= d.institution_name || '—' %></td>
+                <td><%= d.completion_date ? d.completion_date.substring(0,7) : '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+
+      <% if (profile.certifications && profile.certifications.length) { %>
+      <div class="chart-card">
+        <h3>Certifications</h3>
+        <table class="rank-table">
+          <thead><tr><th>Title</th><th>Provider</th><th>Completed</th></tr></thead>
+          <tbody>
+            <% profile.certifications.forEach(c => { %>
+              <tr>
+                <td><%= c.title || '—' %></td>
+                <td><%= c.provider || '—' %></td>
+                <td><%= c.completion_date ? c.completion_date.substring(0,7) : '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+
+      <% if (profile.courses && profile.courses.length) { %>
+      <div class="chart-card">
+        <h3>Courses</h3>
+        <table class="rank-table">
+          <thead><tr><th>Title</th><th>Provider</th><th>Completed</th></tr></thead>
+          <tbody>
+            <% profile.courses.forEach(c => { %>
+              <tr>
+                <td><%= c.title || '—' %></td>
+                <td><%= c.provider || '—' %></td>
+                <td><%= c.completion_date ? c.completion_date.substring(0,7) : '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+
+      <% if (profile.licences && profile.licences.length) { %>
+      <div class="chart-card">
+        <h3>Licences</h3>
+        <table class="rank-table">
+          <thead><tr><th>Title</th><th>Provider</th><th>Completed</th></tr></thead>
+          <tbody>
+            <% profile.licences.forEach(l => { %>
+              <tr>
+                <td><%= l.title || '—' %></td>
+                <td><%= l.provider || '—' %></td>
+                <td><%= l.completion_date ? l.completion_date.substring(0,7) : '—' %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+      <% } %>
+
+    </div>
+
+  <% } %>
+</div>
+
+</body>
+</html>

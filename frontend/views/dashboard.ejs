@@ -2,7 +2,10 @@
 <%- include('partials/nav') %>
 
 <div class="page-wrapper">
-  <p class="page-title">Welcome back, <%= user.first_name %></p>
+  <div class="page-header">
+    <p class="page-title">Welcome back, <%= user.first_name %></p>
+    <p class="page-subtitle"><%= new Date().toLocaleDateString('en-GB', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }) %></p>
+  </div>
 
   <% if (error) { %>
     <div class="alert alert-error"><%= error %></div>

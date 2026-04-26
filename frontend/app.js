@@ -6,6 +6,7 @@ require('dotenv').config();
 const authRouter = require('./routes/auth');
 const dashboardRouter = require('./routes/dashboard');
 const alumniRouter = require('./routes/alumni');
+const profileRouter = require('./routes/profile');
 
 const app = express();
 
@@ -22,6 +23,11 @@ app.use(session({
   cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 }
 }));
 
+app.use((req, res, next) => {
+  res.locals.currentPath = req.path;
+  next();
+});
+
 app.get('/', (req, res) => {
   if (req.session.user) return res.redirect('/dashboard');
   res.redirect('/login');
@@ -35,9 +41,15 @@ function requireAuth(req, res, next) {
 app.use('/', authRouter);
 app.use('/dashboard', requireAuth, dashboardRouter);
 app.use('/alumni', requireAuth, alumniRouter);
+app.use('/profile', requireAuth, profileRouter);
 
 app.use((req, res) => {
-  res.status(404).render('error', { message: 'Page not found' });
+  res.status(404).render('error', { status: 404, message: 'Page not found.' });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).render('error', { status: 500, message: 'Something went wrong on our end.' });
 });
 
 module.exports = app;

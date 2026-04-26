@@ -14,6 +14,10 @@ router.post('/login', async (req, res) => {
     const { email, password } = req.body;
     const response = await axios.post(`${API}/api/auth/login`, { email, password });
     req.session.user = response.data.data.user;
+    const setCookie = response.headers['set-cookie'];
+    if (setCookie) {
+      req.session.backendCookie = setCookie.map(c => c.split(';')[0]).join('; ');
+    }
     res.redirect('/dashboard');
   } catch (err) {
     const message = err.response?.data?.message || 'Login failed. Please try again.';
