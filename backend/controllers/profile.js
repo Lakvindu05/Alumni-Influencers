@@ -16,7 +16,12 @@ function jsonError(res, status, message, errors = null) {
 }
 
 function toArray(value) {
-  return Array.isArray(value) ? value : [];
+  if (!value) return [];
+  if (Array.isArray(value)) return value;
+  if (typeof value === 'string') {
+    try { return JSON.parse(value); } catch { return []; }
+  }
+  return [];
 }
 
 function cleanString(value) {
@@ -175,11 +180,13 @@ async function createProfile(req, res) {
       graduation_date
     } = req.body;
 
+    const imagePath = req.file ? `/uploads/${req.file.filename}` : cleanString(profile_image_path);
+
     const profile = await Profile.create({
       user_id: userId,
       bio: cleanString(bio),
       linkedin_url: cleanString(linkedin_url),
-      profile_image_path: cleanString(profile_image_path),
+      profile_image_path: imagePath,
       current_role: cleanString(current_role),
       current_company: cleanString(current_company),
       industry_sector: cleanString(industry_sector),
@@ -223,10 +230,12 @@ async function updateProfile(req, res) {
       graduation_date
     } = req.body;
 
+    const imagePath = req.file ? `/uploads/${req.file.filename}` : (cleanString(profile_image_path) || profile.profile_image_path);
+
     await profile.update({
       bio: cleanString(bio),
       linkedin_url: cleanString(linkedin_url),
-      profile_image_path: cleanString(profile_image_path),
+      profile_image_path: imagePath,
       current_role: cleanString(current_role),
       current_company: cleanString(current_company),
       industry_sector: cleanString(industry_sector),

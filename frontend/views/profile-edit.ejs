@@ -1,7 +1,7 @@
 <%- include('partials/head', { title: 'Edit Profile' }) %>
 <%- include('partials/nav') %>
 
-<div class="page-wrapper">
+<div class="page-wrapper page-wrapper--narrow">
   <div class="page-header">
     <p class="page-title">Edit Profile</p>
   </div>
@@ -10,8 +10,11 @@
     <div class="alert alert-error"><%= error %></div>
   <% } %>
 
-  <div class="chart-card" style="max-width:640px">
-    <form method="POST" action="/profile/edit">
+  <form id="profileForm" method="POST" action="/profile/edit" enctype="multipart/form-data">
+
+    <!-- Basic Info -->
+    <div class="chart-card" style="margin-bottom:0.75rem">
+      <h3>Basic Information</h3>
       <div class="form-row">
         <div class="form-group">
           <label>Current Role</label>
@@ -42,15 +45,162 @@
       </div>
       <div class="form-group">
         <label>Bio</label>
-        <textarea name="bio" rows="4" placeholder="A short bio about yourself..."><%= profile.bio || '' %></textarea>
+        <textarea name="bio" rows="3" placeholder="A short bio..."><%= profile.bio || '' %></textarea>
       </div>
-      <div style="display:flex; gap:0.75rem">
-        <button type="submit" class="btn btn-primary">Save Changes</button>
-        <a href="/profile" class="btn btn-outline">Cancel</a>
+      <div class="form-group">
+        <label>Profile Photo</label>
+        <% if (profile.profile_image_path) { %>
+          <div style="display:flex;align-items:center;gap:0.6rem;margin-bottom:0.4rem">
+            <img src="<%= apiBase %><%= profile.profile_image_path %>"
+              alt="Current photo" style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid #e2e6f0">
+            <span style="font-size:0.75rem;color:#8d99a6">Current photo</span>
+          </div>
+        <% } %>
+        <input type="file" name="profile_image" accept="image/jpeg,image/png,image/webp">
+        <p style="font-size:0.72rem;color:#adb5bd;margin-top:0.25rem">JPG, PNG or WebP · max 2 MB</p>
       </div>
-    </form>
-  </div>
+    </div>
+
+    <!-- Employment History -->
+    <div class="chart-card" style="margin-bottom:0.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+        <h3 style="margin:0;border:none;padding:0">Employment History</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addRow('employment','empContainer')">+ Add</button>
+      </div>
+      <div class="child-table" id="empWrapper">
+        <table class="child-table-head"><thead><tr>
+          <th>Company</th><th>Job Title</th><th>Start Date</th><th>End Date</th><th></th>
+        </tr></thead></table>
+        <div id="empContainer"></div>
+      </div>
+      <input type="hidden" name="employment_history" id="empData">
+    </div>
+
+    <!-- Degrees -->
+    <div class="chart-card" style="margin-bottom:0.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+        <h3 style="margin:0;border:none;padding:0">Degrees</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addRow('degree','degContainer')">+ Add</button>
+      </div>
+      <div class="child-table">
+        <table class="child-table-head"><thead><tr>
+          <th>Degree Title</th><th>Institution</th><th>Official URL</th><th>Completion Date</th><th></th>
+        </tr></thead></table>
+        <div id="degContainer"></div>
+      </div>
+      <input type="hidden" name="degrees" id="degData">
+    </div>
+
+    <!-- Certifications -->
+    <div class="chart-card" style="margin-bottom:0.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+        <h3 style="margin:0;border:none;padding:0">Certifications</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addRow('cert','certContainer')">+ Add</button>
+      </div>
+      <div class="child-table">
+        <table class="child-table-head"><thead><tr>
+          <th>Certification</th><th>Provider</th><th>Course URL</th><th>Completion Date</th><th></th>
+        </tr></thead></table>
+        <div id="certContainer"></div>
+      </div>
+      <input type="hidden" name="certifications" id="certData">
+    </div>
+
+    <!-- Courses -->
+    <div class="chart-card" style="margin-bottom:0.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+        <h3 style="margin:0;border:none;padding:0">Short Courses</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addRow('course','courseContainer')">+ Add</button>
+      </div>
+      <div class="child-table">
+        <table class="child-table-head"><thead><tr>
+          <th>Course Title</th><th>Provider</th><th>Course URL</th><th>Completion Date</th><th></th>
+        </tr></thead></table>
+        <div id="courseContainer"></div>
+      </div>
+      <input type="hidden" name="courses" id="courseData">
+    </div>
+
+    <!-- Licences -->
+    <div class="chart-card" style="margin-bottom:0.75rem">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem">
+        <h3 style="margin:0;border:none;padding:0">Licences</h3>
+        <button type="button" class="btn btn-outline btn-sm" onclick="addRow('licence','licContainer')">+ Add</button>
+      </div>
+      <div class="child-table">
+        <table class="child-table-head"><thead><tr>
+          <th>Licence Title</th><th>Awarding Body</th><th>Body URL</th><th>Completion Date</th><th></th>
+        </tr></thead></table>
+        <div id="licContainer"></div>
+      </div>
+      <input type="hidden" name="licences" id="licData">
+    </div>
+
+    <div style="display:flex;gap:0.6rem;margin-bottom:2rem">
+      <button type="submit" class="btn btn-primary">Save Changes</button>
+      <a href="/profile" class="btn btn-outline">Cancel</a>
+    </div>
+
+  </form>
 </div>
+
+<script>
+const SCHEMAS = {
+  employment: ['company_name','job_title','start_date','end_date'],
+  degree:     ['title','institution_name','official_degree_url','completion_date'],
+  cert:       ['title','provider','course_url','completion_date'],
+  course:     ['title','provider','course_url','completion_date'],
+  licence:    ['title','provider','body_url','completion_date']
+};
+
+const DATE_FIELDS = new Set(['start_date','end_date','completion_date']);
+
+function addRow(type, containerId, data = {}) {
+  const fields = SCHEMAS[type];
+  const row = document.createElement('div');
+  row.className = 'child-row';
+  row.innerHTML = fields.map(f => {
+    const isDate = DATE_FIELDS.has(f);
+    const val = data[f] ? (isDate ? String(data[f]).substring(0,10) : data[f]) : '';
+    return `<div class="child-cell">
+      <input type="${isDate ? 'date' : 'text'}" data-field="${f}" value="${val}">
+    </div>`;
+  }).join('') +
+  `<div class="child-cell child-cell--action">
+    <button type="button" class="child-remove" onclick="this.closest('.child-row').remove()">×</button>
+  </div>`;
+  document.getElementById(containerId).appendChild(row);
+}
+
+function collectRows(containerId, type) {
+  const fields = SCHEMAS[type];
+  return Array.from(document.querySelectorAll(`#${containerId} .child-row`))
+    .map(row => Object.fromEntries(fields.map(f => [f, row.querySelector(`[data-field="${f}"]`).value.trim()])))
+    .filter(obj => Object.values(obj).some(v => v));
+}
+
+document.getElementById('profileForm').addEventListener('submit', function() {
+  document.getElementById('empData').value    = JSON.stringify(collectRows('empContainer',    'employment'));
+  document.getElementById('degData').value    = JSON.stringify(collectRows('degContainer',    'degree'));
+  document.getElementById('certData').value   = JSON.stringify(collectRows('certContainer',   'cert'));
+  document.getElementById('courseData').value = JSON.stringify(collectRows('courseContainer', 'course'));
+  document.getElementById('licData').value    = JSON.stringify(collectRows('licContainer',    'licence'));
+});
+
+const existing = <%- JSON.stringify({
+  employment: profile.employmentHistory || [],
+  degree:     profile.degrees           || [],
+  cert:       profile.certifications    || [],
+  course:     profile.courses           || [],
+  licence:    profile.licences          || []
+}) %>;
+
+existing.employment.forEach(d => addRow('employment', 'empContainer',  d));
+existing.degree.forEach(d     => addRow('degree',     'degContainer',  d));
+existing.cert.forEach(d       => addRow('cert',        'certContainer', d));
+existing.course.forEach(d     => addRow('course',      'courseContainer', d));
+existing.licence.forEach(d    => addRow('licence',     'licContainer',  d));
+</script>
 
 </body>
 </html>
