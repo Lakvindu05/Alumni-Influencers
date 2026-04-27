@@ -251,6 +251,59 @@ async function getProgrammes(req, res) {
   }
 }
 
+// GET /api/analytics/graduation-trends
+async function getGraduationTrends(req, res) {
+  try {
+    const trends = await Profile.findAll({
+      where: { graduation_date: { [Op.ne]: null } },
+      attributes: [
+        [fn('YEAR', col('graduation_date')), 'year'],
+        [fn('COUNT', col('id')), 'count']
+      ],
+      group: [fn('YEAR', col('graduation_date'))],
+      order: [[fn('YEAR', col('graduation_date')), 'ASC']]
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Graduation trends retrieved successfully.',
+      data: {
+        trends: trends.map(r => ({
+          year: parseInt(r.dataValues.year),
+          count: parseInt(r.dataValues.count)
+        }))
+      }
+    });
+  } catch (error) {
+    return jsonError(res, 500, error.message);
+  }
+}
+
+// GET /api/analytics/programme-distribution
+async function getProgrammeDistribution(req, res) {
+  try {
+    const distribution = await Profile.findAll({
+      where: { programme: { [Op.ne]: null } },
+      attributes: ['programme', [fn('COUNT', col('id')), 'count']],
+      group: ['programme'],
+      order: [[literal('count'), 'DESC']]
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Programme distribution retrieved successfully.',
+      data: {
+        programmes: distribution.map(r => ({
+          programme: r.programme,
+          count: parseInt(r.dataValues.count)
+        }))
+      }
+    });
+  } catch (error) {
+    return jsonError(res, 500, error.message);
+  }
+}
+
 module.exports = {
   getOverview,
   getAlumni,
@@ -258,5 +311,7 @@ module.exports = {
   getEmploymentBySector,
   getJobTitles,
   getTopEmployers,
-  getProgrammes
+  getProgrammes,
+  getGraduationTrends,
+  getProgrammeDistribution
 };

@@ -8,7 +8,9 @@ const {
   getEmploymentBySector,
   getJobTitles,
   getTopEmployers,
-  getProgrammes
+  getProgrammes,
+  getGraduationTrends,
+  getProgrammeDistribution
 } = require('../controllers/analytics');
 
 router.use(requireApiKey);
@@ -20,5 +22,7 @@ router.get('/employment-by-sector', getEmploymentBySector);
 router.get('/job-titles', getJobTitles);
 router.get('/top-employers', getTopEmployers);
 router.get('/programmes', getProgrammes);
+router.get('/graduation-trends', getGraduationTrends);
+router.get('/programme-distribution', getProgrammeDistribution);
 
 module.exports = router;

@@ -32,20 +32,40 @@
   </div>
   <% } %>
 
-  <div class="charts-grid">
-
+  <!-- Row 1: Sector + Programme (50/50) -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
     <div class="chart-card">
       <h3>Employment by Sector</h3>
-      <canvas id="sectorChart" height="260"></canvas>
+      <% if (sectors.length) { %>
+        <canvas id="sectorChart" height="200"></canvas>
+      <% } else { %><p class="no-data">No data yet.</p><% } %>
     </div>
+    <div class="chart-card">
+      <h3>Programme Distribution</h3>
+      <% if (programmeDist.length) { %>
+        <canvas id="progChart" height="200"></canvas>
+      <% } else { %><p class="no-data">No data yet.</p><% } %>
+    </div>
+  </div>
+
+  <!-- Row 2: Graduation line (full width) -->
+  <div class="chart-card" style="margin-bottom:0.75rem">
+    <h3>Graduates per Year</h3>
+    <% if (graduationTrends.length) { %>
+      <canvas id="gradChart" height="80"></canvas>
+    <% } else { %><p class="no-data">No data yet.</p><% } %>
+  </div>
+
+  <!-- Row 3: 4 tables in 2x2 -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
 
     <div class="chart-card">
       <h3>Top Employers</h3>
       <% if (employers.length) { %>
         <table class="rank-table">
-          <thead><tr><th>#</th><th>Company</th><th>Count</th></tr></thead>
+          <thead><tr><th>#</th><th>Company</th><th>Alumni</th></tr></thead>
           <tbody>
-            <% employers.forEach((e, i) => { %>
+            <% employers.slice(0,6).forEach((e, i) => { %>
               <tr>
                 <td class="rank-num"><%= i + 1 %></td>
                 <td><%= e.company %></td>
@@ -63,7 +83,7 @@
         <table class="rank-table">
           <thead><tr><th>#</th><th>Title</th><th>Count</th></tr></thead>
           <tbody>
-            <% jobTitles.forEach((j, i) => { %>
+            <% jobTitles.slice(0,6).forEach((j, i) => { %>
               <tr>
                 <td class="rank-num"><%= i + 1 %></td>
                 <td><%= j.title %></td>
@@ -81,11 +101,11 @@
         <table class="rank-table">
           <thead><tr><th>#</th><th>Certification</th><th>Provider</th><th>Count</th></tr></thead>
           <tbody>
-            <% certifications.forEach((c, i) => { %>
+            <% certifications.slice(0,6).forEach((c, i) => { %>
               <tr>
                 <td class="rank-num"><%= i + 1 %></td>
-                <td><%= c.title %></td>
-                <td style="color:#888; font-size:0.8rem"><%= c.provider || '—' %></td>
+                <td style="font-weight:500"><%= c.title %></td>
+                <td style="color:#8d99a6"><%= c.provider || '—' %></td>
                 <td><span class="badge"><%= c.count %></span></td>
               </tr>
             <% }) %>
@@ -100,11 +120,11 @@
         <table class="rank-table">
           <thead><tr><th>#</th><th>Course</th><th>Provider</th><th>Count</th></tr></thead>
           <tbody>
-            <% courses.forEach((c, i) => { %>
+            <% courses.slice(0,6).forEach((c, i) => { %>
               <tr>
                 <td class="rank-num"><%= i + 1 %></td>
-                <td><%= c.title %></td>
-                <td style="color:#888; font-size:0.8rem"><%= c.provider || '—' %></td>
+                <td style="font-weight:500"><%= c.title %></td>
+                <td style="color:#8d99a6"><%= c.provider || '—' %></td>
                 <td><span class="badge"><%= c.count %></span></td>
               </tr>
             <% }) %>
@@ -118,26 +138,60 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script>
-  const sectors = <%- JSON.stringify(sectors) %>;
+const PALETTE = ['#4361ee','#4cc9f0','#f72585','#7209b7','#fb8500','#06d6a0','#e63946','#3f37c9','#ffb703','#2ec4b6','#8338ec','#3a86ff'];
+const BLUES   = ['#2490ef','#4da6f5','#1a7fd4','#6abcfa','#0d5fa0','#85cfff','#3a86ff','#1460b8','#93d4ff','#0a4a8f'];
 
-  if (sectors.length) {
-    new Chart(document.getElementById('sectorChart'), {
-      type: 'doughnut',
-      data: {
-        labels: sectors.map(s => s.sector),
-        datasets: [{
-          data: sectors.map(s => s.count),
-          backgroundColor: [
-            '#4361ee','#4cc9f0','#f72585','#7209b7','#fb8500',
-            '#06d6a0','#e63946','#3f37c9','#ffb703','#2ec4b6'
-          ]
-        }]
-      },
-      options: {
-        plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+const legendRight = { position: 'right', labels: { boxWidth: 11, font: { size: 11 }, color: '#6c7680', padding: 10 } };
+
+const sectors = <%- JSON.stringify(sectors) %>;
+if (sectors.length) {
+  new Chart(document.getElementById('sectorChart'), {
+    type: 'doughnut',
+    data: {
+      labels: sectors.map(s => s.sector),
+      datasets: [{ data: sectors.map(s => s.count), backgroundColor: PALETTE }]
+    },
+    options: { plugins: { legend: legendRight } }
+  });
+}
+
+const programmeDist = <%- JSON.stringify(programmeDist) %>;
+if (programmeDist.length) {
+  new Chart(document.getElementById('progChart'), {
+    type: 'pie',
+    data: {
+      labels: programmeDist.map(p => p.programme),
+      datasets: [{ data: programmeDist.map(p => p.count), backgroundColor: BLUES }]
+    },
+    options: { plugins: { legend: legendRight } }
+  });
+}
+
+const graduationTrends = <%- JSON.stringify(graduationTrends) %>;
+if (graduationTrends.length) {
+  new Chart(document.getElementById('gradChart'), {
+    type: 'line',
+    data: {
+      labels: graduationTrends.map(t => t.year),
+      datasets: [{
+        data: graduationTrends.map(t => t.count),
+        borderColor: '#2490ef',
+        backgroundColor: 'rgba(36,144,239,0.07)',
+        pointBackgroundColor: '#2490ef',
+        pointRadius: 4,
+        tension: 0.35,
+        fill: true
+      }]
+    },
+    options: {
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { ticks: { font: { size: 11 }, color: '#8d99a6' }, grid: { display: false } },
+        y: { ticks: { font: { size: 11 }, color: '#8d99a6', stepSize: 1 }, grid: { color: '#f4f6f8' }, beginAtZero: true }
       }
-    });
-  }
+    }
+  });
+}
 </script>
 
 </body>

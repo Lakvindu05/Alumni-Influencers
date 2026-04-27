@@ -7,12 +7,14 @@ const apiHeaders = () => ({ Authorization: `Bearer ${process.env.API_KEY}` });
 
 router.get('/', async (req, res) => {
   try {
-    const [overviewRes, sectorsRes, employersRes, jobTitlesRes, skillsRes] = await Promise.all([
+    const [overviewRes, sectorsRes, employersRes, jobTitlesRes, skillsRes, trendsRes, progDistRes] = await Promise.all([
       axios.get(`${API}/api/analytics/overview`, { headers: apiHeaders() }),
       axios.get(`${API}/api/analytics/employment-by-sector`, { headers: apiHeaders() }),
       axios.get(`${API}/api/analytics/top-employers?limit=8`, { headers: apiHeaders() }),
       axios.get(`${API}/api/analytics/job-titles?limit=8`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/analytics/skills-gap`, { headers: apiHeaders() })
+      axios.get(`${API}/api/analytics/skills-gap`, { headers: apiHeaders() }),
+      axios.get(`${API}/api/analytics/graduation-trends`, { headers: apiHeaders() }),
+      axios.get(`${API}/api/analytics/programme-distribution`, { headers: apiHeaders() })
     ]);
 
     res.render('dashboard', {
@@ -23,6 +25,8 @@ router.get('/', async (req, res) => {
       jobTitles: jobTitlesRes.data.data.job_titles,
       certifications: skillsRes.data.data.certifications.slice(0, 8),
       courses: skillsRes.data.data.courses.slice(0, 8),
+      graduationTrends: trendsRes.data.data.trends,
+      programmeDist: progDistRes.data.data.programmes,
       error: null
     });
   } catch (err) {
@@ -34,6 +38,8 @@ router.get('/', async (req, res) => {
       jobTitles: [],
       certifications: [],
       courses: [],
+      graduationTrends: [],
+      programmeDist: [],
       error: 'Could not load analytics data. Make sure the backend server is running.'
     });
   }
