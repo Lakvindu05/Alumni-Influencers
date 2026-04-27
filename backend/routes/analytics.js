@@ -10,12 +10,14 @@ const {
   getTopEmployers,
   getProgrammes,
   getGraduationTrends,
-  getProgrammeDistribution
+  getProgrammeDistribution,
+  exportAlumniCSV
 } = require('../controllers/analytics');
 
 router.use(requireApiKey);
 
 router.get('/overview', getOverview);
+router.get('/alumni/export', exportAlumniCSV);
 router.get('/alumni', getAlumni);
 router.get('/skills-gap', getSkillsGap);
 router.get('/employment-by-sector', getEmploymentBySector);

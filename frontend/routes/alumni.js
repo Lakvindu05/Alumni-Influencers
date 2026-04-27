@@ -5,6 +5,31 @@ const axios = require('axios');
 const API = process.env.API_BASE_URL || 'http://localhost:3000';
 const apiHeaders = () => ({ Authorization: `Bearer ${process.env.API_KEY}` });
 
+router.get('/export', async (req, res) => {
+  const { programme, graduation_year, industry_sector } = req.query;
+  const params = {};
+  if (programme) params.programme = programme;
+  if (graduation_year) params.graduation_year = graduation_year;
+  if (industry_sector) params.industry_sector = industry_sector;
+
+  try {
+    const response = await axios.get(`${API}/api/analytics/alumni/export`, {
+      headers: apiHeaders(),
+      params,
+      responseType: 'arraybuffer'
+    });
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader(
+      'Content-Disposition',
+      response.headers['content-disposition'] || 'attachment; filename="alumni-export.csv"'
+    );
+    res.send(response.data);
+  } catch (err) {
+    res.redirect('/alumni');
+  }
+});
+
 router.get('/', async (req, res) => {
   const { programme, graduation_year, industry_sector } = req.query;
 

@@ -251,6 +251,54 @@ async function getProgrammes(req, res) {
   }
 }
 
+// GET /api/analytics/alumni/export
+async function exportAlumniCSV(req, res) {
+  try {
+    const { programme, graduation_year, industry_sector } = req.query;
+
+    const where = {};
+    if (programme) where.programme = programme;
+    if (industry_sector) where.industry_sector = industry_sector;
+    if (graduation_year) {
+      where.graduation_date = {
+        [Op.between]: [`${graduation_year}-01-01`, `${graduation_year}-12-31`]
+      };
+    }
+
+    const profiles = await Profile.findAll({
+      where,
+      include: [{ model: User, as: 'user', attributes: ['first_name', 'last_name', 'email'] }],
+      attributes: ['current_role', 'current_company', 'industry_sector', 'programme', 'graduation_date', 'linkedin_url'],
+      order: [['graduation_date', 'DESC']]
+    });
+
+    const header = ['First Name', 'Last Name', 'Email', 'Programme', 'Graduation Year', 'Current Role', 'Current Company', 'Industry Sector', 'LinkedIn URL'];
+
+    const escape = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+    const rows = profiles.map(p => [
+      p.user.first_name,
+      p.user.last_name,
+      p.user.email,
+      p.programme,
+      p.graduation_date ? p.graduation_date.substring(0, 4) : '',
+      p.current_role,
+      p.current_company,
+      p.industry_sector,
+      p.linkedin_url
+    ].map(escape).join(','));
+
+    const csv = [header.join(','), ...rows].join('\r\n');
+    const filename = `alumni-${new Date().toISOString().split('T')[0]}.csv`;
+
+    res.setHeader('Content-Type', 'text/csv');
+    res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
+    return res.send(csv);
+  } catch (error) {
+    return jsonError(res, 500, error.message);
+  }
+}
+
 // GET /api/analytics/graduation-trends
 async function getGraduationTrends(req, res) {
   try {
@@ -313,5 +361,6 @@ module.exports = {
   getTopEmployers,
   getProgrammes,
   getGraduationTrends,
-  getProgrammeDistribution
+  getProgrammeDistribution,
+  exportAlumniCSV
 };

@@ -7,6 +7,8 @@
       <p class="page-title">Alumni Directory</p>
       <p class="page-subtitle"><%= total %> record<%= total !== 1 ? 's' : '' %></p>
     </div>
+    <a href="/alumni/export?programme=<%= encodeURIComponent(filters.programme) %>&graduation_year=<%= encodeURIComponent(filters.graduation_year) %>&industry_sector=<%= encodeURIComponent(filters.industry_sector) %>"
+       class="btn btn-outline btn-sm">↓ Export CSV</a>
   </div>
 
   <% if (error) { %>
