@@ -2,13 +2,21 @@
 <%- include('partials/nav') %>
 
 <div class="page-wrapper">
+  <%
+    const fqs = [];
+    if (filters.programme)       fqs.push('programme='       + encodeURIComponent(filters.programme));
+    if (filters.graduation_year) fqs.push('graduation_year=' + encodeURIComponent(filters.graduation_year));
+    if (filters.industry_sector) fqs.push('industry_sector=' + encodeURIComponent(filters.industry_sector));
+    const fBase = fqs.length ? fqs.join('&') + '&' : '';
+    const exportURL   = '/alumni/export?' + fBase + 'limit=' + limit + '&page=' + page;
+    const showMoreURL = '/alumni?' + fBase + 'limit=' + (limit + 20) + '&page=1';
+  %>
   <div class="page-header" style="display:flex;align-items:center;justify-content:space-between">
     <div>
       <p class="page-title">Alumni Directory</p>
       <p class="page-subtitle"><%= total %> record<%= total !== 1 ? 's' : '' %></p>
     </div>
-    <a href="/alumni/export?programme=<%= encodeURIComponent(filters.programme) %>&graduation_year=<%= encodeURIComponent(filters.graduation_year) %>&industry_sector=<%= encodeURIComponent(filters.industry_sector) %>"
-       class="btn btn-outline btn-sm">↓ Export CSV</a>
+    <a href="<%= exportURL %>" class="btn btn-outline btn-sm">↓ Export CSV</a>
   </div>
 
   <% if (error) { %>
@@ -60,6 +68,21 @@
         <% }) %>
       </tbody>
     </table>
+  </div>
+
+  <div class="show-more-bar">
+    <span class="pagination-info">Showing <%= alumni.length %> of <%= total %></span>
+    <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap">
+      <span class="pagination-info">Per page:</span>
+      <% [20, 100, 500].forEach(function(n) { %>
+        <a href="/alumni?<%= fBase %>limit=<%= n %>&page=1"
+           class="page-btn <%= limit === n ? 'active' : '' %>"><%= n %></a>
+      <% }); %>
+      <% if (alumni.length < total) { %>
+        <span style="width:1px;height:1.4rem;background:#e2e6f0;margin:0 0.15rem"></span>
+        <a href="<%= showMoreURL %>" class="btn btn-primary btn-sm">Show More</a>
+      <% } %>
+    </div>
   </div>
 </div>
 

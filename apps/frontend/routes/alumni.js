@@ -6,11 +6,13 @@ const API = process.env.API_BASE_URL || 'http://localhost:3000';
 const apiHeaders = () => ({ Authorization: `Bearer ${process.env.API_KEY}` });
 
 router.get('/export', async (req, res) => {
-  const { programme, graduation_year, industry_sector } = req.query;
+  const { programme, graduation_year, industry_sector, limit, page } = req.query;
   const params = {};
   if (programme) params.programme = programme;
   if (graduation_year) params.graduation_year = graduation_year;
   if (industry_sector) params.industry_sector = industry_sector;
+  if (limit) params.limit = limit;
+  if (page) params.page = page;
 
   try {
     const response = await axios.get(`${API}/api/analytics/alumni/export`, {
@@ -32,9 +34,11 @@ router.get('/export', async (req, res) => {
 
 router.get('/', async (req, res) => {
   const { programme, graduation_year, industry_sector } = req.query;
+  const limit = parseInt(req.query.limit) || 20;
+  const page  = parseInt(req.query.page)  || 1;
 
-  const params = {};
-  if (programme) params.programme = programme;
+  const params = { limit, page };
+  if (programme)       params.programme       = programme;
   if (graduation_year) params.graduation_year = graduation_year;
   if (industry_sector) params.industry_sector = industry_sector;
 
@@ -44,10 +48,15 @@ router.get('/', async (req, res) => {
       axios.get(`${API}/api/analytics/programmes`, { headers: apiHeaders() })
     ]);
 
+    const { alumni, total, total_pages } = alumniRes.data.data;
+
     res.render('alumni', {
       user: req.session.user,
-      alumni: alumniRes.data.data.alumni,
-      total: alumniRes.data.data.total,
+      alumni,
+      total,
+      page,
+      limit,
+      total_pages,
       programmes: programmesRes.data.data.programmes,
       filters: { programme: programme || '', graduation_year: graduation_year || '', industry_sector: industry_sector || '' },
       error: null
@@ -57,6 +66,9 @@ router.get('/', async (req, res) => {
       user: req.session.user,
       alumni: [],
       total: 0,
+      page: 1,
+      limit: 20,
+      total_pages: 0,
       programmes: [],
       filters: { programme: programme || '', graduation_year: graduation_year || '', industry_sector: industry_sector || '' },
       error: 'Could not load alumni data. Make sure the backend server is running.'

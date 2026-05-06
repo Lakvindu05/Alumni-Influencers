@@ -30,10 +30,13 @@ async function getOverview(req, res) {
   }
 }
 
-// GET /api/analytics/alumni?programme=&graduation_year=&industry_sector=
+// GET /api/analytics/alumni?programme=&graduation_year=&industry_sector=&page=1&limit=20
 async function getAlumni(req, res) {
   try {
     const { programme, graduation_year, industry_sector } = req.query;
+    const limit  = Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 500);
+    const page   = Math.max(parseInt(req.query.page) || 1, 1);
+    const offset = (page - 1) * limit;
 
     const where = {};
     if (programme) where.programme = programme;
@@ -44,7 +47,7 @@ async function getAlumni(req, res) {
       };
     }
 
-    const profiles = await Profile.findAll({
+    const { count, rows: profiles } = await Profile.findAndCountAll({
       where,
       include: [
         {
@@ -54,13 +57,22 @@ async function getAlumni(req, res) {
         }
       ],
       attributes: ['id', 'user_id', 'current_role', 'current_company', 'industry_sector', 'programme', 'graduation_date', 'linkedin_url'],
-      order: [['graduation_date', 'DESC']]
+      order: [['graduation_date', 'DESC']],
+      limit,
+      offset,
+      distinct: true
     });
 
     return res.status(200).json({
       success: true,
       message: 'Alumni list retrieved successfully.',
-      data: { total: profiles.length, alumni: profiles }
+      data: {
+        total: count,
+        page,
+        limit,
+        total_pages: Math.ceil(count / limit),
+        alumni: profiles
+      }
     });
   } catch (error) {
     return jsonError(res, 500, error.message);
@@ -265,12 +277,21 @@ async function exportAlumniCSV(req, res) {
       };
     }
 
-    const profiles = await Profile.findAll({
+    const queryOpts = {
       where,
       include: [{ model: User, as: 'user', attributes: ['first_name', 'last_name', 'email'] }],
       attributes: ['current_role', 'current_company', 'industry_sector', 'programme', 'graduation_date', 'linkedin_url'],
       order: [['graduation_date', 'DESC']]
-    });
+    };
+
+    if (req.query.limit) {
+      const exportLimit  = Math.min(Math.max(parseInt(req.query.limit) || 20, 1), 500);
+      const exportPage   = Math.max(parseInt(req.query.page) || 1, 1);
+      queryOpts.limit  = exportLimit;
+      queryOpts.offset = (exportPage - 1) * exportLimit;
+    }
+
+    const profiles = await Profile.findAll(queryOpts);
 
     const header = ['First Name', 'Last Name', 'Email', 'Programme', 'Graduation Year', 'Current Role', 'Current Company', 'Industry Sector', 'LinkedIn URL'];
 

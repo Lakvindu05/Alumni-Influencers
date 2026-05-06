@@ -35,13 +35,19 @@
   <!-- Row 1: Sector + Programme (50/50) -->
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
     <div class="chart-card">
-      <h3>Employment by Sector</h3>
+      <div class="chart-card-header">
+        <h3>Employment by Sector</h3>
+        <% if (sectors.length) { %><button class="btn btn-outline btn-sm" onclick="downloadChart('sectorChart','employment-by-sector')">↓ PNG</button><% } %>
+      </div>
       <% if (sectors.length) { %>
         <canvas id="sectorChart" height="200"></canvas>
       <% } else { %><p class="no-data">No data yet.</p><% } %>
     </div>
     <div class="chart-card">
-      <h3>Programme Distribution</h3>
+      <div class="chart-card-header">
+        <h3>Programme Distribution</h3>
+        <% if (programmeDist.length) { %><button class="btn btn-outline btn-sm" onclick="downloadChart('progChart','programme-distribution')">↓ PNG</button><% } %>
+      </div>
       <% if (programmeDist.length) { %>
         <canvas id="progChart" height="200"></canvas>
       <% } else { %><p class="no-data">No data yet.</p><% } %>
@@ -50,7 +56,10 @@
 
   <!-- Row 2: Graduation line (full width) -->
   <div class="chart-card" style="margin-bottom:0.75rem">
-    <h3>Graduates per Year</h3>
+    <div class="chart-card-header">
+      <h3>Graduates per Year</h3>
+      <% if (graduationTrends.length) { %><button class="btn btn-outline btn-sm" onclick="downloadChart('gradChart','graduates-per-year')">↓ PNG</button><% } %>
+    </div>
     <% if (graduationTrends.length) { %>
       <canvas id="gradChart" height="80"></canvas>
     <% } else { %><p class="no-data">No data yet.</p><% } %>
@@ -60,9 +69,17 @@
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem">
 
     <div class="chart-card">
-      <h3>Top Employers</h3>
+      <div class="chart-card-header">
+        <h3>Top Employers</h3>
+        <% if (employers.length) { %>
+          <div style="display:flex;gap:0.4rem">
+            <button class="btn btn-outline btn-sm" onclick="downloadTableCSV(employers,['#','Company','Alumni'],'top-employers')">↓ CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadTablePNG('tbl-employers','top-employers')">↓ PNG</button>
+          </div>
+        <% } %>
+      </div>
       <% if (employers.length) { %>
-        <table class="rank-table">
+        <table class="rank-table" id="tbl-employers">
           <thead><tr><th>#</th><th>Company</th><th>Alumni</th></tr></thead>
           <tbody>
             <% employers.slice(0,6).forEach((e, i) => { %>
@@ -78,9 +95,17 @@
     </div>
 
     <div class="chart-card">
-      <h3>Top Job Titles</h3>
+      <div class="chart-card-header">
+        <h3>Top Job Titles</h3>
+        <% if (jobTitles.length) { %>
+          <div style="display:flex;gap:0.4rem">
+            <button class="btn btn-outline btn-sm" onclick="downloadTableCSV(jobTitles,['#','Title','Count'],'top-job-titles')">↓ CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadTablePNG('tbl-jobtitles','top-job-titles')">↓ PNG</button>
+          </div>
+        <% } %>
+      </div>
       <% if (jobTitles.length) { %>
-        <table class="rank-table">
+        <table class="rank-table" id="tbl-jobtitles">
           <thead><tr><th>#</th><th>Title</th><th>Count</th></tr></thead>
           <tbody>
             <% jobTitles.slice(0,6).forEach((j, i) => { %>
@@ -96,9 +121,17 @@
     </div>
 
     <div class="chart-card">
-      <h3>Top Certifications</h3>
+      <div class="chart-card-header">
+        <h3>Top Certifications</h3>
+        <% if (certifications.length) { %>
+          <div style="display:flex;gap:0.4rem">
+            <button class="btn btn-outline btn-sm" onclick="downloadTableCSV(certifications,['#','Certification','Provider','Count'],'top-certifications')">↓ CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadTablePNG('tbl-certs','top-certifications')">↓ PNG</button>
+          </div>
+        <% } %>
+      </div>
       <% if (certifications.length) { %>
-        <table class="rank-table">
+        <table class="rank-table" id="tbl-certs">
           <thead><tr><th>#</th><th>Certification</th><th>Provider</th><th>Count</th></tr></thead>
           <tbody>
             <% certifications.slice(0,6).forEach((c, i) => { %>
@@ -115,9 +148,17 @@
     </div>
 
     <div class="chart-card">
-      <h3>Top Courses</h3>
+      <div class="chart-card-header">
+        <h3>Top Courses</h3>
+        <% if (courses.length) { %>
+          <div style="display:flex;gap:0.4rem">
+            <button class="btn btn-outline btn-sm" onclick="downloadTableCSV(courses,['#','Course','Provider','Count'],'top-courses')">↓ CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="downloadTablePNG('tbl-courses','top-courses')">↓ PNG</button>
+          </div>
+        <% } %>
+      </div>
       <% if (courses.length) { %>
-        <table class="rank-table">
+        <table class="rank-table" id="tbl-courses">
           <thead><tr><th>#</th><th>Course</th><th>Provider</th><th>Count</th></tr></thead>
           <tbody>
             <% courses.slice(0,6).forEach((c, i) => { %>
@@ -137,7 +178,55 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
+function downloadChart(canvasId, filename) {
+  const src = document.getElementById(canvasId);
+  const tmp = document.createElement('canvas');
+  tmp.width  = src.width;
+  tmp.height = src.height;
+  const ctx = tmp.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, tmp.width, tmp.height);
+  ctx.drawImage(src, 0, 0);
+  const link = document.createElement('a');
+  link.download = filename + '.png';
+  link.href = tmp.toDataURL('image/png');
+  link.click();
+}
+
+function downloadTableCSV(data, headers, filename) {
+  const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const keys = Object.keys(data[0]);
+  const rows = data.map((row, i) => {
+    const vals = keys.map(k => row[k]);
+    return [i + 1, ...vals].map(esc).join(',');
+  });
+  const csv = [headers.join(','), ...rows].join('\r\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const link = document.createElement('a');
+  link.download = filename + '.csv';
+  link.href = URL.createObjectURL(blob);
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+function downloadTablePNG(tableId, filename) {
+  const el = document.getElementById(tableId);
+  html2canvas(el, { backgroundColor: '#ffffff', scale: 2 }).then(canvas => {
+    const link = document.createElement('a');
+    link.download = filename + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  });
+}
+</script>
+<script>
+const employers      = <%- JSON.stringify(employers) %>;
+const jobTitles      = <%- JSON.stringify(jobTitles) %>;
+const certifications = <%- JSON.stringify(certifications) %>;
+const courses        = <%- JSON.stringify(courses) %>;
+
 const PALETTE = ['#4361ee','#4cc9f0','#f72585','#7209b7','#fb8500','#06d6a0','#e63946','#3f37c9','#ffb703','#2ec4b6','#8338ec','#3a86ff'];
 const BLUES   = ['#2490ef','#4da6f5','#1a7fd4','#6abcfa','#0d5fa0','#85cfff','#3a86ff','#1460b8','#93d4ff','#0a4a8f'];
 

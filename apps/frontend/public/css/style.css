@@ -94,6 +94,90 @@ nav .logout:hover { color: #b02020; }
   padding-bottom: 0.5rem;
   margin-bottom: 1rem;
 }
+.chart-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #e2e6f0;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+}
+.chart-card-header h3 {
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* ── PAGINATION / SHOW MORE ──────────────────────────── */
+.show-more-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e6f0;
+}
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e2e6f0;
+}
+.pagination-info {
+  font-size: 0.8rem;
+  color: #8d99a6;
+}
+.pagination-controls,
+.pagination-per-page {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.pagination-per-page span {
+  font-size: 0.8rem;
+  color: #8d99a6;
+  margin-right: 0.25rem;
+}
+.page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.4rem;
+  border: 1px solid #e2e6f0;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #3d4a5c;
+  text-decoration: none;
+  background: #fff;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.page-btn:hover:not(.disabled):not(.active) {
+  background: #f0f4ff;
+  border-color: #4361ee;
+  color: #4361ee;
+}
+.page-btn.active {
+  background: #4361ee;
+  border-color: #4361ee;
+  color: #fff;
+  font-weight: 600;
+}
+.page-btn.disabled {
+  color: #c8cfd8;
+  cursor: default;
+  pointer-events: none;
+}
+.page-ellipsis {
+  font-size: 0.85rem;
+  color: #8d99a6;
+  padding: 0 0.15rem;
+}
 
 /* ── STAT CARDS ──────────────────────────────────────── */
 .stats-grid {

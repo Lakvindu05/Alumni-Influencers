@@ -1,230 +1,230 @@
 require('dotenv').config({ path: require('path').join(__dirname, '../.env') });
 const bcrypt = require('bcryptjs');
 const {
-  sequelize,
-  User,
-  Profile,
-  Degree,
-  Certification,
-  Course,
-  EmploymentHistory
+  sequelize, User, Profile, Degree, Certification, Course, EmploymentHistory
 } = require('../models');
 
 const HASH = bcrypt.hashSync('Password123!', 10);
-const NOW = new Date();
+const NOW  = new Date();
 
-const ALUMNI = [
-  {
-    user: { first_name: 'Aisha', last_name: 'Patel', email: 'aisha.patel@demo.com' },
-    profile: { programme: 'Computer Science', graduation_date: '2022-06-15', industry_sector: 'Technology', current_role: 'Software Engineer', current_company: 'Google', linkedin_url: null, bio: 'Full-stack engineer passionate about distributed systems.' },
-    employment: [
-      { company_name: 'Google', job_title: 'Software Engineer', start_date: '2022-09-01', end_date: null },
-      { company_name: 'Internship Co', job_title: 'Junior Developer', start_date: '2021-06-01', end_date: '2021-09-30' }
-    ],
-    certs: [
-      { title: 'AWS Solutions Architect', provider: 'Amazon Web Services', completion_date: '2023-03-01' },
-      { title: 'Docker Certified Associate', provider: 'Docker', completion_date: '2022-11-01' }
-    ],
-    courses: [
-      { title: 'Machine Learning', provider: 'Coursera', completion_date: '2021-12-01' },
-      { title: 'React Development', provider: 'Udemy', completion_date: '2022-02-01' }
-    ],
-    degrees: [{ title: 'BSc Computer Science', institution_name: 'University of Westminster', completion_date: '2022-06-15' }]
-  },
-  {
-    user: { first_name: 'James', last_name: 'Okafor', email: 'james.okafor@demo.com' },
-    profile: { programme: 'Software Engineering', graduation_date: '2021-06-20', industry_sector: 'Finance', current_role: 'Backend Developer', current_company: 'Barclays', linkedin_url: null, bio: 'Building resilient payment systems at Barclays.' },
-    employment: [
-      { company_name: 'Barclays', job_title: 'Backend Developer', start_date: '2021-09-01', end_date: null },
-      { company_name: 'FinTech Startup', job_title: 'Software Developer', start_date: '2020-07-01', end_date: '2021-08-31' }
-    ],
-    certs: [
-      { title: 'AWS Solutions Architect', provider: 'Amazon Web Services', completion_date: '2022-06-01' },
-      { title: 'Kubernetes Administrator', provider: 'CNCF', completion_date: '2023-01-15' }
-    ],
-    courses: [
-      { title: 'Machine Learning', provider: 'Coursera', completion_date: '2022-03-01' },
-      { title: 'Node.js Microservices', provider: 'Udemy', completion_date: '2021-05-01' }
-    ],
-    degrees: [{ title: 'BEng Software Engineering', institution_name: 'University of Westminster', completion_date: '2021-06-20' }]
-  },
-  {
-    user: { first_name: 'Mei', last_name: 'Chen', email: 'mei.chen@demo.com' },
-    profile: { programme: 'Data Science', graduation_date: '2023-06-18', industry_sector: 'Technology', current_role: 'Data Analyst', current_company: 'Microsoft', linkedin_url: null, bio: 'Turning raw data into actionable insights.' },
-    employment: [
-      { company_name: 'Microsoft', job_title: 'Data Analyst', start_date: '2023-08-01', end_date: null }
-    ],
-    certs: [
-      { title: 'Google Data Analytics', provider: 'Google', completion_date: '2023-04-01' },
-      { title: 'AWS Solutions Architect', provider: 'Amazon Web Services', completion_date: '2024-01-10' }
-    ],
-    courses: [
-      { title: 'Machine Learning', provider: 'Coursera', completion_date: '2022-11-01' },
-      { title: 'Deep Learning Specialization', provider: 'Coursera', completion_date: '2023-02-01' }
-    ],
-    degrees: [{ title: 'BSc Data Science', institution_name: 'University of Westminster', completion_date: '2023-06-18' }]
-  },
-  {
-    user: { first_name: 'Carlos', last_name: 'Rivera', email: 'carlos.rivera@demo.com' },
-    profile: { programme: 'Cybersecurity', graduation_date: '2020-07-10', industry_sector: 'Technology', current_role: 'Security Engineer', current_company: 'GCHQ', linkedin_url: null, bio: 'Offensive security specialist with CISSP.' },
-    employment: [
-      { company_name: 'GCHQ', job_title: 'Security Engineer', start_date: '2021-01-01', end_date: null },
-      { company_name: 'SecureNet Ltd', job_title: 'Penetration Tester', start_date: '2020-08-01', end_date: '2020-12-31' }
-    ],
-    certs: [
-      { title: 'CISSP', provider: 'ISC2', completion_date: '2021-09-01' },
-      { title: 'CEH - Certified Ethical Hacker', provider: 'EC-Council', completion_date: '2020-10-01' }
-    ],
-    courses: [
-      { title: 'Ethical Hacking', provider: 'Udemy', completion_date: '2020-05-01' },
-      { title: 'React Development', provider: 'Udemy', completion_date: '2019-11-01' }
-    ],
-    degrees: [{ title: 'BSc Cybersecurity', institution_name: 'University of Westminster', completion_date: '2020-07-10' }]
-  },
-  {
-    user: { first_name: 'Priya', last_name: 'Sharma', email: 'priya.sharma@demo.com' },
-    profile: { programme: 'Business IT', graduation_date: '2019-06-25', industry_sector: 'Consulting', current_role: 'IT Consultant', current_company: 'Deloitte', linkedin_url: null, bio: 'Bridging business strategy and technology at Deloitte.' },
-    employment: [
-      { company_name: 'Deloitte', job_title: 'IT Consultant', start_date: '2020-02-01', end_date: null },
-      { company_name: 'KPMG', job_title: 'Business Analyst', start_date: '2019-08-01', end_date: '2020-01-31' }
-    ],
-    certs: [
-      { title: 'PRINCE2 Practitioner', provider: 'Axelos', completion_date: '2020-05-01' },
-      { title: 'AWS Solutions Architect', provider: 'Amazon Web Services', completion_date: '2021-07-01' }
-    ],
-    courses: [
-      { title: 'Business Analysis Fundamentals', provider: 'LinkedIn Learning', completion_date: '2019-09-01' },
-      { title: 'Machine Learning', provider: 'Coursera', completion_date: '2021-01-01' }
-    ],
-    degrees: [{ title: 'BSc Business Information Technology', institution_name: 'University of Westminster', completion_date: '2019-06-25' }]
-  },
-  {
-    user: { first_name: 'Liam', last_name: 'Thompson', email: 'liam.thompson@demo.com' },
-    profile: { programme: 'Software Engineering', graduation_date: '2022-06-14', industry_sector: 'Technology', current_role: 'Frontend Developer', current_company: 'Spotify', linkedin_url: null, bio: 'Crafting accessible, performant UIs at Spotify.' },
-    employment: [
-      { company_name: 'Spotify', job_title: 'Frontend Developer', start_date: '2022-10-01', end_date: null },
-      { company_name: 'Creative Agency', job_title: 'UI Developer', start_date: '2021-07-01', end_date: '2022-09-30' }
-    ],
-    certs: [
-      { title: 'Docker Certified Associate', provider: 'Docker', completion_date: '2023-02-01' }
-    ],
-    courses: [
-      { title: 'React Development', provider: 'Udemy', completion_date: '2021-04-01' },
-      { title: 'TypeScript for Professionals', provider: 'Udemy', completion_date: '2022-01-01' }
-    ],
-    degrees: [{ title: 'BEng Software Engineering', institution_name: 'University of Westminster', completion_date: '2022-06-14' }]
-  },
-  {
-    user: { first_name: 'Fatima', last_name: 'Al-Rashid', email: 'fatima.alrashid@demo.com' },
-    profile: { programme: 'Computer Science', graduation_date: '2023-06-20', industry_sector: 'Healthcare', current_role: 'Software Developer', current_company: 'NHS Digital', linkedin_url: null, bio: 'Using technology to improve healthcare outcomes.' },
-    employment: [
-      { company_name: 'NHS Digital', job_title: 'Software Developer', start_date: '2023-09-01', end_date: null }
-    ],
-    certs: [
-      { title: 'Docker Certified Associate', provider: 'Docker', completion_date: '2024-01-01' }
-    ],
-    courses: [
-      { title: 'Machine Learning', provider: 'Coursera', completion_date: '2023-01-01' },
-      { title: 'Python for Data Science', provider: 'edX', completion_date: '2022-10-01' }
-    ],
-    degrees: [{ title: 'BSc Computer Science', institution_name: 'University of Westminster', completion_date: '2023-06-20' }]
-  },
-  {
-    user: { first_name: 'Noah', last_name: 'Williams', email: 'noah.williams@demo.com' },
-    profile: { programme: 'Data Science', graduation_date: '2021-07-01', industry_sector: 'Finance', current_role: 'Quantitative Analyst', current_company: 'Goldman Sachs', linkedin_url: null, bio: 'Applying statistical models to financial markets.' },
-    employment: [
-      { company_name: 'Goldman Sachs', job_title: 'Quantitative Analyst', start_date: '2021-10-01', end_date: null },
-      { company_name: 'Barclays', job_title: 'Data Analyst', start_date: '2020-06-01', end_date: '2021-09-30' }
-    ],
-    certs: [
-      { title: 'Google Data Analytics', provider: 'Google', completion_date: '2022-02-01' },
-      { title: 'CISSP', provider: 'ISC2', completion_date: '2023-06-01' }
-    ],
-    courses: [
-      { title: 'Deep Learning Specialization', provider: 'Coursera', completion_date: '2021-05-01' },
-      { title: 'React Development', provider: 'Udemy', completion_date: '2020-08-01' }
-    ],
-    degrees: [{ title: 'BSc Data Science', institution_name: 'University of Westminster', completion_date: '2021-07-01' }]
-  },
-  {
-    user: { first_name: 'Sofia', last_name: 'Martins', email: 'sofia.martins@demo.com' },
-    profile: { programme: 'Business IT', graduation_date: '2020-06-28', industry_sector: 'Consulting', current_role: 'Senior Consultant', current_company: 'Accenture', linkedin_url: null, bio: 'Digital transformation consultant at Accenture.' },
-    employment: [
-      { company_name: 'Accenture', job_title: 'Senior Consultant', start_date: '2022-03-01', end_date: null },
-      { company_name: 'Accenture', job_title: 'Consultant', start_date: '2020-09-01', end_date: '2022-02-28' }
-    ],
-    certs: [
-      { title: 'PRINCE2 Practitioner', provider: 'Axelos', completion_date: '2021-04-01' }
-    ],
-    courses: [
-      { title: 'Business Analysis Fundamentals', provider: 'LinkedIn Learning', completion_date: '2020-10-01' },
-      { title: 'Machine Learning', provider: 'Coursera', completion_date: '2022-06-01' }
-    ],
-    degrees: [{ title: 'BSc Business Information Technology', institution_name: 'University of Westminster', completion_date: '2020-06-28' }]
-  },
-  {
-    user: { first_name: 'Ethan', last_name: 'Nguyen', email: 'ethan.nguyen@demo.com' },
-    profile: { programme: 'Cybersecurity', graduation_date: '2022-06-16', industry_sector: 'Government', current_role: 'SOC Analyst', current_company: 'NCSC', linkedin_url: null, bio: 'Monitoring threats for national infrastructure.' },
-    employment: [
-      { company_name: 'NCSC', job_title: 'SOC Analyst', start_date: '2022-09-01', end_date: null }
-    ],
-    certs: [
-      { title: 'CISSP', provider: 'ISC2', completion_date: '2023-08-01' },
-      { title: 'CompTIA Security+', provider: 'CompTIA', completion_date: '2022-07-01' }
-    ],
-    courses: [
-      { title: 'Ethical Hacking', provider: 'Udemy', completion_date: '2022-02-01' },
-      { title: 'Cloud Security Fundamentals', provider: 'Coursera', completion_date: '2023-01-01' }
-    ],
-    degrees: [{ title: 'BSc Cybersecurity', institution_name: 'University of Westminster', completion_date: '2022-06-16' }]
-  },
-  {
-    user: { first_name: 'Isabelle', last_name: 'Dubois', email: 'isabelle.dubois@demo.com' },
-    profile: { programme: 'Computer Science', graduation_date: '2019-06-22', industry_sector: 'Media', current_role: 'Full-Stack Developer', current_company: 'BBC', linkedin_url: null, bio: 'Building digital products for the BBC.' },
-    employment: [
-      { company_name: 'BBC', job_title: 'Full-Stack Developer', start_date: '2020-01-01', end_date: null },
-      { company_name: 'ITV Digital', job_title: 'Junior Developer', start_date: '2019-08-01', end_date: '2019-12-31' }
-    ],
-    certs: [
-      { title: 'AWS Solutions Architect', provider: 'Amazon Web Services', completion_date: '2020-09-01' }
-    ],
-    courses: [
-      { title: 'React Development', provider: 'Udemy', completion_date: '2019-10-01' },
-      { title: 'GraphQL API Design', provider: 'Pluralsight', completion_date: '2021-03-01' }
-    ],
-    degrees: [{ title: 'BSc Computer Science', institution_name: 'University of Westminster', completion_date: '2019-06-22' }]
-  },
-  {
-    user: { first_name: 'Marcus', last_name: 'Lee', email: 'marcus.lee@demo.com' },
-    profile: { programme: 'Software Engineering', graduation_date: '2024-06-19', industry_sector: 'Technology', current_role: 'Graduate Software Engineer', current_company: 'Amazon', linkedin_url: null, bio: 'Newest grad on the Amazon team.' },
-    employment: [
-      { company_name: 'Amazon', job_title: 'Graduate Software Engineer', start_date: '2024-09-01', end_date: null }
-    ],
-    certs: [
-      { title: 'AWS Solutions Architect', provider: 'Amazon Web Services', completion_date: '2024-05-01' },
-      { title: 'Docker Certified Associate', provider: 'Docker', completion_date: '2024-04-01' }
-    ],
-    courses: [
-      { title: 'Machine Learning', provider: 'Coursera', completion_date: '2023-10-01' },
-      { title: 'React Development', provider: 'Udemy', completion_date: '2023-05-01' }
-    ],
-    degrees: [{ title: 'BEng Software Engineering', institution_name: 'University of Westminster', completion_date: '2024-06-19' }]
-  }
+// ── Source data pools ────────────────────────────────────────────────────────
+
+const FIRST_NAMES = [
+  'Aisha','James','Mei','Carlos','Priya','Liam','Fatima','Noah','Sofia','Ethan',
+  'Isabelle','Marcus','Zara','Daniel','Yuki','Oluwaseun','Hannah','Ravi','Chloe','Ahmed',
+  'Emily','Mohammed','Grace','Tyler','Amara','Lucas','Nadia','Kieran','Ling','Tariq',
+  'Charlotte','Felix','Ananya','Owen','Leila','Jack','Divya','Samuel','Ingrid','Kemi',
+  'Thomas','Sana','Ben','Ayesha','Harry','Valeria','George','Shreya','Alice','Kofi',
+  'Eleanor','David','Layla','Ryan','Phoebe','Idris','Clara','Mateo','Jasmine','William',
+  'Alicia','Patrick','Noor','Henry','Suki','Oliver','Maya','Caleb','Roxanne','Kwame',
+  'Tiffany','Jordan','Esme','Leon','Xiomara','Declan','Sunita','Jerome','Astrid','Bilal',
+  'Serena','Finn','Imani','Hugo','Sakura','Miles','Farida','Tobias','Yemi','Iris',
+  'Aaron','Amira','Samir','Niamh','Elijah','Petra','Rohan','Freya','Darius','Celeste'
 ];
+
+const LAST_NAMES = [
+  'Patel','Okafor','Chen','Rivera','Sharma','Thompson','Al-Rashid','Williams','Martins','Nguyen',
+  'Dubois','Lee','Hassan','Kim','Tanaka','Adeyemi','Walsh','Kapoor','Morrison','Ahmed',
+  'Clarke','Ibrahim','Mensah','Davis','Kowalski','Santos','Bergstrom','Okoro','Nielsen','Qadir',
+  'Evans','Hernandez','Lindqvist','Anand','Scott','Khoury','Park','Ferreira','Jensen','Osei',
+  'Baker','Nakamura','Müller','Singh','Roberts','El-Amin','Johansson','Nkosi','Fischer','Reyes',
+  'Taylor','Yilmaz','Petrov','Desai','O\'Brien','Alves','Gustafsson','Mwangi','Weber','Castillo',
+  'Wright','Hossain','Christensen','Bose','Quinn','Mansour','Larsson','Dlamini','Braun','Vargas',
+  'Morgan','Farouk','Eriksen','Pillai','Connolly','Gomes','Andersen','Asante','Koch','Delgado',
+  'Hughes','Zafar','Svensson','Iyer','Flynn','Carvalho','Holm','Chukwu','Richter','Morales',
+  'Phillips','Bukhari','Thorsen','Nair','Sullivan','Fonseca','Magnusson','Diallo','Schneider','Cruz'
+];
+
+const PROGRAMMES = [
+  'Computer Science','Computer Science','Computer Science','Computer Science',
+  'Software Engineering','Software Engineering','Software Engineering','Software Engineering',
+  'Data Science','Data Science','Data Science',
+  'Cybersecurity','Cybersecurity',
+  'Business IT','Business IT'
+];
+
+const GRAD_YEARS = [2019,2019,2020,2020,2020,2021,2021,2021,2021,2022,2022,2022,2022,2022,2023,2023,2023,2024];
+
+const SECTORS = [
+  'Technology','Technology','Technology','Technology','Technology',
+  'Finance','Finance','Finance',
+  'Healthcare','Healthcare',
+  'Consulting','Consulting','Consulting',
+  'Government','Government',
+  'Media',
+  'Education'
+];
+
+const COMPANIES = [
+  'Google','Microsoft','Amazon','Apple','Meta','Netflix','Spotify','Shopify','Stripe','Atlassian',
+  'Barclays','HSBC','Goldman Sachs','JPMorgan','Lloyds Banking Group','Revolut','Monzo','NatWest',
+  'NHS Digital','Babylon Health','DeepMind Health','AstraZeneca','Philips Healthcare',
+  'Accenture','Deloitte','KPMG','PwC','McKinsey','Capgemini','Infosys',
+  'GCHQ','NCSC','Home Office','Cabinet Office','MOD Digital',
+  'BBC','ITV','Channel 4','Guardian Media','Pearson'
+];
+
+const ROLES = [
+  'Software Engineer','Senior Software Engineer','Full-Stack Developer','Backend Developer',
+  'Frontend Developer','Data Engineer','Data Analyst','Data Scientist','ML Engineer',
+  'DevOps Engineer','Cloud Architect','Security Engineer','Penetration Tester','SOC Analyst',
+  'Product Manager','IT Consultant','Business Analyst','Solutions Architect',
+  'Graduate Software Engineer','Junior Developer','Platform Engineer','Site Reliability Engineer'
+];
+
+const CERTS_POOL = [
+  { title: 'AWS Solutions Architect', provider: 'Amazon Web Services' },
+  { title: 'AWS Cloud Practitioner', provider: 'Amazon Web Services' },
+  { title: 'Google Cloud Associate', provider: 'Google Cloud' },
+  { title: 'Azure Fundamentals', provider: 'Microsoft' },
+  { title: 'Azure Developer Associate', provider: 'Microsoft' },
+  { title: 'Docker Certified Associate', provider: 'Docker' },
+  { title: 'Kubernetes Administrator', provider: 'CNCF' },
+  { title: 'CISSP', provider: 'ISC2' },
+  { title: 'CompTIA Security+', provider: 'CompTIA' },
+  { title: 'CEH - Certified Ethical Hacker', provider: 'EC-Council' },
+  { title: 'Google Data Analytics', provider: 'Google' },
+  { title: 'PRINCE2 Practitioner', provider: 'Axelos' },
+  { title: 'Certified Scrum Master', provider: 'Scrum Alliance' },
+  { title: 'Terraform Associate', provider: 'HashiCorp' },
+  { title: 'Professional Data Engineer', provider: 'Google Cloud' }
+];
+
+const COURSES_POOL = [
+  { title: 'Machine Learning', provider: 'Coursera' },
+  { title: 'Deep Learning Specialization', provider: 'Coursera' },
+  { title: 'React Development', provider: 'Udemy' },
+  { title: 'Node.js Microservices', provider: 'Udemy' },
+  { title: 'TypeScript for Professionals', provider: 'Udemy' },
+  { title: 'Python for Data Science', provider: 'edX' },
+  { title: 'Cloud Security Fundamentals', provider: 'Coursera' },
+  { title: 'Ethical Hacking', provider: 'Udemy' },
+  { title: 'Business Analysis Fundamentals', provider: 'LinkedIn Learning' },
+  { title: 'GraphQL API Design', provider: 'Pluralsight' },
+  { title: 'Docker & Kubernetes', provider: 'Udemy' },
+  { title: 'Data Structures & Algorithms', provider: 'Coursera' },
+  { title: 'System Design Fundamentals', provider: 'Pluralsight' },
+  { title: 'Agile Project Management', provider: 'LinkedIn Learning' },
+  { title: 'SQL for Analytics', provider: 'DataCamp' }
+];
+
+const INSTITUTIONS = [
+  'University of Westminster','University of London','King\'s College London',
+  'University College London','University of Manchester','University of Edinburgh',
+  'University of Birmingham','University of Bristol','University of Sheffield'
+];
+
+const DEGREE_TITLES = {
+  'Computer Science': 'BSc Computer Science',
+  'Software Engineering': 'BEng Software Engineering',
+  'Data Science': 'BSc Data Science',
+  'Cybersecurity': 'BSc Cybersecurity',
+  'Business IT': 'BSc Business Information Technology'
+};
+
+// ── Helpers ──────────────────────────────────────────────────────────────────
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function pickN(arr, n) {
+  const copy = [...arr];
+  const result = [];
+  for (let i = 0; i < n && copy.length; i++) {
+    const idx = Math.floor(Math.random() * copy.length);
+    result.push(copy.splice(idx, 1)[0]);
+  }
+  return result;
+}
+
+function gradDate(year) {
+  const month = pick(['06','07']);
+  const day   = pick(['10','14','18','22','25']);
+  return `${year}-${month}-${day}`;
+}
+
+function startDate(gradYear) {
+  const y = gradYear + Math.floor(Math.random() * 3);
+  return `${y}-${pick(['01','03','06','09'])}-01`;
+}
+
+function prevDate(base, yearsBack) {
+  const d = new Date(base);
+  d.setFullYear(d.getFullYear() - yearsBack);
+  return d.toISOString().split('T')[0];
+}
+
+function certDate(gradYear) {
+  const y = gradYear + 1 + Math.floor(Math.random() * 3);
+  return `${y}-${pick(['01','03','05','07','09','11'])}-01`;
+}
+
+// ── Build alumni array ────────────────────────────────────────────────────────
+
+const alumni = [];
+const usedEmails = new Set();
+
+for (let i = 0; i < 100; i++) {
+  let first, last, email;
+  do {
+    first = FIRST_NAMES[i % FIRST_NAMES.length];
+    last  = LAST_NAMES[i % LAST_NAMES.length];
+    email = `${first.toLowerCase().replace(/[^a-z]/g,'')}.${last.toLowerCase().replace(/[^a-z]/g,'')}${i}@demo.com`;
+  } while (usedEmails.has(email));
+  usedEmails.add(email);
+
+  const programme  = PROGRAMMES[i % PROGRAMMES.length];
+  const gradYear   = GRAD_YEARS[i % GRAD_YEARS.length];
+  const sector     = SECTORS[i % SECTORS.length];
+  const company    = pick(COMPANIES);
+  const role       = pick(ROLES);
+  const start      = startDate(gradYear);
+  const certs      = pickN(CERTS_POOL, pick([1,1,2,2,3])).map(c => ({ ...c, completion_date: certDate(gradYear) }));
+  const courses    = pickN(COURSES_POOL, pick([1,2,2,3])).map(c => ({ ...c, completion_date: certDate(gradYear) }));
+
+  const employment = [
+    { company_name: company, job_title: role, start_date: start, end_date: null }
+  ];
+  if (Math.random() > 0.4) {
+    employment.push({
+      company_name: pick(COMPANIES),
+      job_title: pick(ROLES),
+      start_date: prevDate(start, 2),
+      end_date: prevDate(start, 0)
+    });
+  }
+
+  alumni.push({
+    user: { first_name: first, last_name: last, email },
+    profile: {
+      programme,
+      graduation_date: gradDate(gradYear),
+      industry_sector: sector,
+      current_role: role,
+      current_company: company,
+      linkedin_url: null,
+      bio: null
+    },
+    employment,
+    certs,
+    courses,
+    degrees: [{ title: DEGREE_TITLES[programme], institution_name: pick(INSTITUTIONS), completion_date: gradDate(gradYear) }]
+  });
+}
+
+// ── Seed ──────────────────────────────────────────────────────────────────────
 
 async function seed() {
   await sequelize.authenticate();
-  console.log('Connected to database.');
+  console.log('Connected.\n');
 
-  for (const alumnus of ALUMNI) {
-    const existing = await User.findOne({ where: { email: alumnus.user.email } });
-    if (existing) {
-      console.log(`Skipping ${alumnus.user.email} — already exists.`);
-      continue;
-    }
+  let created = 0, skipped = 0;
+
+  for (const a of alumni) {
+    const existing = await User.findOne({ where: { email: a.user.email } });
+    if (existing) { skipped++; continue; }
 
     const user = await User.create({
-      ...alumnus.user,
+      ...a.user,
       password_hash: HASH,
       is_verified: true,
       created_on: NOW,
@@ -233,28 +233,21 @@ async function seed() {
 
     const profile = await Profile.create({
       user_id: user.id,
-      ...alumnus.profile,
+      ...a.profile,
       created_on: NOW,
       modified_on: NOW
     });
 
-    for (const emp of alumnus.employment) {
-      await EmploymentHistory.create({ profile_id: profile.id, ...emp, is_current: !emp.end_date });
-    }
-    for (const cert of alumnus.certs) {
-      await Certification.create({ profile_id: profile.id, ...cert });
-    }
-    for (const course of alumnus.courses) {
-      await Course.create({ profile_id: profile.id, ...course });
-    }
-    for (const deg of alumnus.degrees) {
-      await Degree.create({ profile_id: profile.id, ...deg });
-    }
+    for (const emp  of a.employment) await EmploymentHistory.create({ profile_id: profile.id, ...emp, is_current: !emp.end_date });
+    for (const cert of a.certs)      await Certification.create({ profile_id: profile.id, ...cert });
+    for (const c    of a.courses)    await Course.create({ profile_id: profile.id, ...c });
+    for (const deg  of a.degrees)    await Degree.create({ profile_id: profile.id, ...deg });
 
-    console.log(`Created: ${user.first_name} ${user.last_name}`);
+    created++;
+    process.stdout.write(`\r  Created ${created} alumni...`);
   }
 
-  console.log('\nSeed complete.');
+  console.log(`\n\nDone — ${created} created, ${skipped} skipped (already exist).`);
   process.exit(0);
 }
 
