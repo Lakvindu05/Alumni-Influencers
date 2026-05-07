@@ -1,6 +1,7 @@
 const { Op, fn, col, literal } = require('sequelize');
 const { sequelize, User, Profile, Certification, Course, Degree, Licence, EmploymentHistory, Bid, FeaturedHistory } = require('../models');
 
+
 function jsonError(res, status, message) {
   return res.status(status).json({ success: false, message });
 }
@@ -373,6 +374,40 @@ async function getProgrammeDistribution(req, res) {
   }
 }
 
+// GET /api/analytics/bids
+async function getBidStats(req, res) {
+  try {
+    const [total, active, won] = await Promise.all([
+      Bid.count(),
+      Bid.count({ where: { is_active: true } }),
+      Bid.count({ where: { status: 'won' } })
+    ]);
+
+    const recentWinners = await FeaturedHistory.findAll({
+      include: [{ model: User, as: 'user', attributes: ['first_name', 'last_name'] }],
+      order: [['featured_date', 'DESC']],
+      limit: 5
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Bid stats retrieved successfully.',
+      data: {
+        total_bids: total,
+        active_bids: active,
+        won_bids: won,
+        recent_winners: recentWinners.map(f => ({
+          featured_date: f.featured_date,
+          bid_amount: f.bid_amount,
+          name: f.user ? `${f.user.first_name} ${f.user.last_name}` : 'Unknown'
+        }))
+      }
+    });
+  } catch (error) {
+    return jsonError(res, 500, error.message);
+  }
+}
+
 module.exports = {
   getOverview,
   getAlumni,
@@ -383,5 +418,6 @@ module.exports = {
   getProgrammes,
   getGraduationTrends,
   getProgrammeDistribution,
-  exportAlumniCSV
+  exportAlumniCSV,
+  getBidStats
 };

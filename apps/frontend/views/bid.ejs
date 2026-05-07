@@ -1,0 +1,128 @@
+<%- include('partials/head', { title: 'Place a Bid' }) %>
+<%- include('partials/nav') %>
+
+<div class="page-wrapper">
+  <div class="page-header">
+    <p class="page-title">Featured Slot Bidding</p>
+    <p class="page-subtitle">Bid to have your profile featured tomorrow</p>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert-error"><%= error %></div>
+  <% } %>
+  <% if (success) { %>
+    <div class="alert alert-success"><%= success %></div>
+  <% } %>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem">
+
+    <!-- Monthly Allowance Card -->
+    <div class="chart-card">
+      <h3 style="margin:0 0 1rem">Monthly Allowance</h3>
+      <% if (monthly_allowance) { %>
+        <div style="display:flex;flex-direction:column;gap:0.5rem">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="color:#8d99a6;font-size:0.85rem">Slots used this month</span>
+            <span style="font-weight:600"><%= monthly_allowance.monthlyWins %> / <%= monthly_allowance.allowedWins %></span>
+          </div>
+          <div style="background:#f0f4ff;border-radius:8px;height:8px;overflow:hidden">
+            <div style="background:#4361ee;height:100%;width:<%= Math.min((monthly_allowance.monthlyWins / monthly_allowance.allowedWins) * 100, 100) %>%;border-radius:8px;transition:width 0.3s"></div>
+          </div>
+          <% if (monthly_allowance.remainingSlots > 0) { %>
+            <p style="color:#06d6a0;font-size:0.85rem;margin:0"><%= monthly_allowance.remainingSlots %> slot<%= monthly_allowance.remainingSlots !== 1 ? 's' : '' %> remaining this month</p>
+          <% } else { %>
+            <p style="color:#e63946;font-size:0.85rem;margin:0">Monthly limit reached. No more bids this month.</p>
+          <% } %>
+          <% if (monthly_allowance.bonusSlots > 0) { %>
+            <p style="color:#fb8500;font-size:0.8rem;margin:0">+<%= monthly_allowance.bonusSlots %> bonus slot<%= monthly_allowance.bonusSlots !== 1 ? 's' : '' %> from events</p>
+          <% } %>
+        </div>
+      <% } else { %>
+        <p class="no-data">Could not load allowance data.</p>
+      <% } %>
+    </div>
+
+    <!-- Current Bid Card -->
+    <div class="chart-card">
+      <h3 style="margin:0 0 1rem">
+        Today's Auction
+        <% if (auction_date) { %><span style="font-size:0.75rem;font-weight:400;color:#8d99a6;margin-left:0.5rem"><%= auction_date %></span><% } %>
+      </h3>
+
+      <% if (monthly_allowance && monthly_allowance.remainingSlots <= 0 && !current_bid) { %>
+        <p style="color:#e63946;font-size:0.9rem">You have reached your monthly limit and cannot place new bids.</p>
+
+      <% } else if (current_bid) { %>
+        <div style="margin-bottom:1rem;padding:0.75rem;background:#f8f9fc;border-radius:8px;display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <p style="margin:0;font-size:0.8rem;color:#8d99a6">Your current bid</p>
+            <p style="margin:0;font-size:1.4rem;font-weight:700;color:#3d4a5c">£<%= parseFloat(current_bid.bid_amount).toFixed(2) %></p>
+            <p style="margin:0.25rem 0 0;font-size:0.75rem;color:#8d99a6">Featured date: <strong><%= featured_date %></strong></p>
+          </div>
+          <% if (current_bid.status === 'winning') { %>
+            <span class="badge" style="background:#d1fae5;color:#065f46;font-size:0.8rem;padding:0.35rem 0.75rem">Winning</span>
+          <% } else { %>
+            <span class="badge" style="background:#fee2e2;color:#991b1b;font-size:0.8rem;padding:0.35rem 0.75rem">Losing</span>
+          <% } %>
+        </div>
+        <p style="font-size:0.8rem;color:#8d99a6;margin:0 0 0.75rem">Increase your bid to improve your chances. You cannot see the highest bid.</p>
+        <form method="POST" action="/bid" style="display:flex;gap:0.5rem">
+          <input type="number" name="bid_amount" placeholder="New amount (£)" step="0.01" min="<%= parseFloat(current_bid.bid_amount) + 0.01 %>" required style="flex:1">
+          <button type="submit" class="btn btn-primary btn-sm">Increase Bid</button>
+        </form>
+
+      <% } else { %>
+        <p style="font-size:0.85rem;color:#8d99a6;margin:0 0 0.75rem">No bid placed yet today. The winner will be featured on <strong><%= featured_date || 'tomorrow' %></strong>.</p>
+        <p style="font-size:0.8rem;color:#8d99a6;margin:0 0 1rem">Bidding is blind — you cannot see other users' bids.</p>
+        <form method="POST" action="/bid" style="display:flex;gap:0.5rem">
+          <input type="number" name="bid_amount" placeholder="Bid amount (£)" step="0.01" min="0.01" required style="flex:1">
+          <button type="submit" class="btn btn-primary btn-sm">Place Bid</button>
+        </form>
+      <% } %>
+    </div>
+  </div>
+
+  <!-- Bid History -->
+  <div class="table-card">
+    <h3 style="margin:0 0 1rem">Bid History</h3>
+    <% if (history.length === 0) { %>
+      <p class="no-data">No bids placed yet.</p>
+    <% } else { %>
+      <table>
+        <thead>
+          <tr>
+            <th>Auction Date</th>
+            <th>Featured Date</th>
+            <th>Your Bid</th>
+            <th>Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% history.forEach(b => { %>
+            <tr>
+              <td><%= b.auction_date %></td>
+              <td><%= b.featured_date %></td>
+              <td>£<%= parseFloat(b.bid_amount).toFixed(2) %></td>
+              <td>
+                <% if (b.is_today_auction) { %>
+                  <span class="badge" style="background:#fef3c7;color:#92400e">Active</span>
+                <% } else if (b.status === 'won') { %>
+                  <span class="badge" style="background:#d1fae5;color:#065f46">Won</span>
+                <% } else if (b.status === 'winning') { %>
+                  <span class="badge" style="background:#d1fae5;color:#065f46">Winning</span>
+                <% } else if (b.status === 'lost' || b.status === 'losing') { %>
+                  <span class="badge" style="background:#fee2e2;color:#991b1b">Lost</span>
+                <% } else { %>
+                  <span class="badge"><%= b.status %></span>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+</div>
+
+</body>
+</html>

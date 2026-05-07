@@ -11,13 +11,15 @@ const {
   getProgrammes,
   getGraduationTrends,
   getProgrammeDistribution,
-  exportAlumniCSV
+  exportAlumniCSV,
+  getBidStats
 } = require('../controllers/analytics');
 
 router.use(requireApiKey);
 
 const alumni    = requireRole('read:alumni');
 const analytics = requireRole('read:analytics');
+const bids      = requireRole('read:bids');
 
 router.get('/overview', analytics, getOverview);
 router.get('/skills-gap', analytics, getSkillsGap);
@@ -30,5 +32,6 @@ router.get('/programme-distribution', analytics, getProgrammeDistribution);
 router.get('/alumni/export', alumni, exportAlumniCSV);
 router.get('/alumni', alumni, getAlumni);
 router.get('/programmes', alumni, getProgrammes);
+router.get('/bids', analytics, getBidStats);
 
 module.exports = router;

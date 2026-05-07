@@ -29,6 +29,51 @@
       <div class="label">Total Bids</div>
       <div class="value"><%= overview.total_bids %></div>
     </div>
+    <% if (bidStats) { %>
+    <div class="stat-card">
+      <div class="label">Active Bids Today</div>
+      <div class="value"><%= bidStats.active_bids %></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Bids Won</div>
+      <div class="value"><%= bidStats.won_bids %></div>
+    </div>
+    <% } %>
+  </div>
+  <% } %>
+
+  <!-- Featured Alumnus -->
+  <% if (featured && featured.featured_alumnus) { %>
+  <%
+    const fa = featured.featured_alumnus;
+    const fp = fa.profile || {};
+  %>
+  <div class="chart-card" style="margin-bottom:0.75rem;background:linear-gradient(135deg,#f0f4ff 0%,#e8f0fe 100%);border:1px solid #c7d7fd">
+    <div class="chart-card-header" style="margin-bottom:0.75rem">
+      <h3 style="color:#4361ee">Today's Featured Alumnus</h3>
+      <span style="font-size:0.75rem;color:#8d99a6"><%= featured.featured_date %></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:1.25rem">
+      <% if (fp.profile_image_url) { %>
+        <img src="<%= fp.profile_image_url %>" alt="Profile" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #4361ee">
+      <% } else { %>
+        <div style="width:64px;height:64px;border-radius:50%;background:#4361ee;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;font-weight:700;flex-shrink:0">
+          <%= fa.first_name ? fa.first_name[0] : '?' %>
+        </div>
+      <% } %>
+      <div style="flex:1">
+        <p style="margin:0;font-size:1.1rem;font-weight:700;color:#3d4a5c"><%= fa.first_name %> <%= fa.last_name %></p>
+        <% if (fp.current_role && fp.current_company) { %>
+          <p style="margin:0.1rem 0;font-size:0.85rem;color:#6c7680"><%= fp.current_role %> at <%= fp.current_company %></p>
+        <% } %>
+        <% if (fp.programme) { %>
+          <p style="margin:0.1rem 0;font-size:0.8rem;color:#8d99a6"><%= fp.programme %><% if (fp.graduation_date) { %> · <%= fp.graduation_date.substring(0,4) %><% } %></p>
+        <% } %>
+      </div>
+      <% if (fp.linkedin_url) { %>
+        <a href="<%= fp.linkedin_url %>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">LinkedIn ↗</a>
+      <% } %>
+    </div>
   </div>
   <% } %>
 
@@ -173,6 +218,27 @@
         </table>
       <% } else { %><p class="no-data">No data yet.</p><% } %>
     </div>
+
+    <% if (bidStats && bidStats.recent_winners && bidStats.recent_winners.length) { %>
+    <div class="chart-card">
+      <div class="chart-card-header">
+        <h3>Recent Featured Winners</h3>
+        <button class="btn btn-outline btn-sm" onclick="downloadTablePNG('tbl-winners','recent-winners')">↓ PNG</button>
+      </div>
+      <table class="rank-table" id="tbl-winners">
+        <thead><tr><th>Date</th><th>Name</th><th>Bid (£)</th></tr></thead>
+        <tbody>
+          <% bidStats.recent_winners.forEach((w) => { %>
+            <tr>
+              <td style="color:#8d99a6;font-size:0.8rem"><%= w.featured_date %></td>
+              <td style="font-weight:500"><%= w.name %></td>
+              <td><span class="badge">£<%= parseFloat(w.bid_amount).toFixed(2) %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
 
   </div>
 </div>

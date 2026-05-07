@@ -13,7 +13,7 @@ function hashToken(rawToken) {
   return crypto.createHash('sha256').update(rawToken).digest('hex');
 }
 
-const VALID_ROLES = ['read:alumni', 'read:analytics', 'read:alumni_of_day', 'read:donations'];
+const VALID_ROLES = ['read:alumni', 'read:analytics', 'read:alumni_of_day', 'read:donations', 'read:bids'];
 
 function generateRawApiKey() {
   return crypto.randomBytes(32).toString('hex');

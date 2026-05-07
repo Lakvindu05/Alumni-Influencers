@@ -7,14 +7,16 @@ const apiHeaders = () => ({ Authorization: `Bearer ${process.env.API_KEY}` });
 
 router.get('/', async (req, res) => {
   try {
-    const [overviewRes, sectorsRes, employersRes, jobTitlesRes, skillsRes, trendsRes, progDistRes] = await Promise.all([
+    const [overviewRes, sectorsRes, employersRes, jobTitlesRes, skillsRes, trendsRes, progDistRes, bidStatsRes, featuredRes] = await Promise.all([
       axios.get(`${API}/api/analytics/overview`, { headers: apiHeaders() }),
       axios.get(`${API}/api/analytics/employment-by-sector`, { headers: apiHeaders() }),
       axios.get(`${API}/api/analytics/top-employers?limit=8`, { headers: apiHeaders() }),
       axios.get(`${API}/api/analytics/job-titles?limit=8`, { headers: apiHeaders() }),
       axios.get(`${API}/api/analytics/skills-gap`, { headers: apiHeaders() }),
       axios.get(`${API}/api/analytics/graduation-trends`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/analytics/programme-distribution`, { headers: apiHeaders() })
+      axios.get(`${API}/api/analytics/programme-distribution`, { headers: apiHeaders() }),
+      axios.get(`${API}/api/analytics/bids`, { headers: apiHeaders() }),
+      axios.get(`${API}/api/public/featured-alumnus/today`).catch(() => ({ data: { data: null } }))
     ]);
 
     res.render('dashboard', {
@@ -27,6 +29,8 @@ router.get('/', async (req, res) => {
       courses: skillsRes.data.data.courses.slice(0, 8),
       graduationTrends: trendsRes.data.data.trends,
       programmeDist: progDistRes.data.data.programmes,
+      bidStats: bidStatsRes.data.data,
+      featured: featuredRes.data.data,
       error: null
     });
   } catch (err) {
@@ -51,6 +55,8 @@ router.get('/', async (req, res) => {
       courses: [],
       graduationTrends: [],
       programmeDist: [],
+      bidStats: null,
+      featured: null,
       error
     });
   }

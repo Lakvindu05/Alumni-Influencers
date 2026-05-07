@@ -7,6 +7,7 @@ const authRouter = require('./routes/auth');
 const dashboardRouter = require('./routes/dashboard');
 const alumniRouter = require('./routes/alumni');
 const profileRouter = require('./routes/profile');
+const bidRouter = require('./routes/bid');
 
 const app = express();
 
@@ -42,6 +43,7 @@ app.use('/', authRouter);
 app.use('/dashboard', requireAuth, dashboardRouter);
 app.use('/alumni', requireAuth, alumniRouter);
 app.use('/profile', requireAuth, profileRouter);
+app.use('/bid', requireAuth, bidRouter);
 
 app.use((req, res) => {
   res.status(404).render('error', { status: 404, message: 'Page not found.' });
