@@ -44,6 +44,7 @@ function sanitizeProfile(profile) {
     current_role: profile.current_role,
     current_company: profile.current_company,
     industry_sector: profile.industry_sector,
+    programme: profile.programme,
     graduation_date: profile.graduation_date,
     degrees: profile.degrees || [],
     certifications: profile.certifications || [],

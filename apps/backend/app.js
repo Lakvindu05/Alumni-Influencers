@@ -10,6 +10,7 @@ var rateLimit = require('express-rate-limit');
 
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./swagger');
+const { startAuctionCron } = require('./cron/auctionFinalizer');
 
 require('dotenv').config();
 
@@ -25,7 +26,9 @@ var analyticsRouter = require('./routes/analytics');
 var app = express();
 
 // ── Security headers ──────────────────────────────────────────────────────────
-app.use(helmet());
+app.use(helmet({
+  crossOriginResourcePolicy: { policy: 'cross-origin' }
+}));
 
 // ── CORS ──────────────────────────────────────────────────────────────────────
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || 'http://localhost:5500').split(',');
@@ -83,6 +86,8 @@ app.use('/api/client', apiLimiter, clientRouter);
 app.use('/api/analytics', apiLimiter, analyticsRouter);
 
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+
+startAuctionCron();
 
 app.use(function(req, res, next) {
   next(createError(404));

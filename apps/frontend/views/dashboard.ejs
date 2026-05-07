@@ -45,35 +45,139 @@
   <!-- Featured Alumnus -->
   <% if (featured && featured.featured_alumnus) { %>
   <%
-    const fa = featured.featured_alumnus;
-    const fp = fa.profile || {};
+    const fu = featured.featured_alumnus.user    || {};
+    const fp = featured.featured_alumnus.profile || {};
+    const fr = featured.featured_alumnus.featured_record || {};
+    const initials = (fu.first_name ? fu.first_name[0] : '') + (fu.last_name ? fu.last_name[0] : '');
   %>
   <div class="chart-card" style="margin-bottom:0.75rem;background:linear-gradient(135deg,#f0f4ff 0%,#e8f0fe 100%);border:1px solid #c7d7fd">
-    <div class="chart-card-header" style="margin-bottom:0.75rem">
-      <h3 style="color:#4361ee">Today's Featured Alumnus</h3>
+    <div class="chart-card-header" style="margin-bottom:1rem">
+      <h3 style="color:#4361ee">⭐ Today's Featured Alumnus</h3>
       <span style="font-size:0.75rem;color:#8d99a6"><%= featured.featured_date %></span>
     </div>
-    <div style="display:flex;align-items:center;gap:1.25rem">
-      <% if (fp.profile_image_url) { %>
-        <img src="<%= fp.profile_image_url %>" alt="Profile" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid #4361ee">
-      <% } else { %>
-        <div style="width:64px;height:64px;border-radius:50%;background:#4361ee;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.5rem;font-weight:700;flex-shrink:0">
-          <%= fa.first_name ? fa.first_name[0] : '?' %>
+
+    <div style="display:flex;gap:1.25rem;flex-wrap:wrap">
+      <!-- Avatar + name block -->
+      <div style="display:flex;align-items:flex-start;gap:1rem;flex:1;min-width:220px">
+        <% if (fp.profile_image_path) { %>
+          <img src="http://localhost:3000<%= fp.profile_image_path %>" alt="Profile"
+               style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #4361ee;flex-shrink:0">
+        <% } else { %>
+          <div style="width:72px;height:72px;border-radius:50%;background:#4361ee;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.4rem;font-weight:700;flex-shrink:0">
+            <%= initials || '?' %>
+          </div>
+        <% } %>
+        <div>
+          <p style="margin:0;font-size:1.15rem;font-weight:700;color:#3d4a5c"><%= fu.first_name %> <%= fu.last_name %></p>
+          <% if (fp.current_role) { %>
+            <p style="margin:0.2rem 0 0;font-size:0.85rem;color:#6c7680">
+              <%= fp.current_role %><% if (fp.current_company) { %> · <strong><%= fp.current_company %></strong><% } %>
+            </p>
+          <% } %>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-top:0.4rem">
+            <% if (fp.industry_sector) { %><span class="badge"><%= fp.industry_sector %></span><% } %>
+            <% if (fp.programme) { %><span class="badge" style="background:#e0e7ff;color:#3730a3"><%= fp.programme %></span><% } %>
+            <% if (fp.graduation_date) { %><span class="badge" style="background:#f0fdf4;color:#166534">Class of <%= fp.graduation_date.substring(0,4) %></span><% } %>
+          </div>
         </div>
-      <% } %>
-      <div style="flex:1">
-        <p style="margin:0;font-size:1.1rem;font-weight:700;color:#3d4a5c"><%= fa.first_name %> <%= fa.last_name %></p>
-        <% if (fp.current_role && fp.current_company) { %>
-          <p style="margin:0.1rem 0;font-size:0.85rem;color:#6c7680"><%= fp.current_role %> at <%= fp.current_company %></p>
-        <% } %>
-        <% if (fp.programme) { %>
-          <p style="margin:0.1rem 0;font-size:0.8rem;color:#8d99a6"><%= fp.programme %><% if (fp.graduation_date) { %> · <%= fp.graduation_date.substring(0,4) %><% } %></p>
-        <% } %>
       </div>
-      <% if (fp.linkedin_url) { %>
-        <a href="<%= fp.linkedin_url %>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">LinkedIn ↗</a>
+
+      <!-- Bio -->
+      <% if (fp.bio) { %>
+      <div style="flex:2;min-width:200px;border-left:2px solid #c7d7fd;padding-left:1rem">
+        <p style="margin:0;font-size:0.82rem;color:#6c7680;font-style:italic;line-height:1.5">"<%= fp.bio %>"</p>
+      </div>
       <% } %>
     </div>
+
+    <!-- Employment history -->
+    <% if (fp.employment_history && fp.employment_history.length) { %>
+    <div style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid #c7d7fd">
+      <p style="margin:0 0 0.5rem;font-size:0.75rem;font-weight:600;color:#8d99a6;text-transform:uppercase;letter-spacing:0.05em">Experience</p>
+      <div style="display:flex;flex-direction:column;gap:0.3rem">
+        <% fp.employment_history.slice(0,3).forEach(function(e) { %>
+          <div style="display:flex;justify-content:space-between;font-size:0.82rem">
+            <span style="color:#3d4a5c;font-weight:500"><%= e.job_title %> <span style="color:#8d99a6;font-weight:400">at <%= e.company_name %></span></span>
+            <span style="color:#adb5bd;font-size:0.75rem"><%= e.start_date ? e.start_date.substring(0,4) : '' %><%= e.end_date ? ' – ' + e.end_date.substring(0,4) : ' – Present' %></span>
+          </div>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+
+    <!-- Credentials detail + LinkedIn -->
+    <% const hasCreds = (fp.degrees && fp.degrees.length) || (fp.certifications && fp.certifications.length) || (fp.courses && fp.courses.length) || (fp.licences && fp.licences.length); %>
+    <% if (hasCreds) { %>
+    <div style="margin-top:1rem;padding-top:0.75rem;border-top:1px solid #c7d7fd;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem">
+
+      <% if (fp.degrees && fp.degrees.length) { %>
+      <div>
+        <p style="margin:0 0 0.4rem;font-size:0.72rem;font-weight:700;color:#4361ee;text-transform:uppercase;letter-spacing:0.06em">🎓 Degrees</p>
+        <div style="display:flex;flex-direction:column;gap:0.35rem">
+          <% fp.degrees.slice(0,3).forEach(function(d) { %>
+            <div style="background:#f0f4ff;border-radius:6px;padding:0.35rem 0.5rem">
+              <p style="margin:0;font-size:0.8rem;font-weight:600;color:#3d4a5c;line-height:1.3"><%= d.title %></p>
+              <p style="margin:0;font-size:0.72rem;color:#6c7680"><%= d.institution_name %><% if (d.completion_date) { %> · <%= d.completion_date.substring(0,4) %><% } %></p>
+            </div>
+          <% }) %>
+          <% if (fp.degrees.length > 3) { %><p style="margin:0;font-size:0.72rem;color:#adb5bd">+<%= fp.degrees.length - 3 %> more</p><% } %>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (fp.certifications && fp.certifications.length) { %>
+      <div>
+        <p style="margin:0 0 0.4rem;font-size:0.72rem;font-weight:700;color:#7209b7;text-transform:uppercase;letter-spacing:0.06em">📜 Certifications</p>
+        <div style="display:flex;flex-direction:column;gap:0.35rem">
+          <% fp.certifications.slice(0,3).forEach(function(c) { %>
+            <div style="background:#f9f0ff;border-radius:6px;padding:0.35rem 0.5rem">
+              <p style="margin:0;font-size:0.8rem;font-weight:600;color:#3d4a5c;line-height:1.3"><% if (c.course_url) { %><a href="<%= c.course_url %>" target="_blank" rel="noopener" style="color:#3d4a5c;text-decoration:none" onmouseover="this.style.color='#7209b7'" onmouseout="this.style.color='#3d4a5c'"><%= c.title %> ↗</a><% } else { %><%= c.title %><% } %></p>
+              <p style="margin:0;font-size:0.72rem;color:#6c7680"><%= c.provider %><% if (c.completion_date) { %> · <%= c.completion_date.substring(0,4) %><% } %></p>
+            </div>
+          <% }) %>
+          <% if (fp.certifications.length > 3) { %><p style="margin:0;font-size:0.72rem;color:#adb5bd">+<%= fp.certifications.length - 3 %> more</p><% } %>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (fp.courses && fp.courses.length) { %>
+      <div>
+        <p style="margin:0 0 0.4rem;font-size:0.72rem;font-weight:700;color:#06d6a0;text-transform:uppercase;letter-spacing:0.06em">📚 Courses</p>
+        <div style="display:flex;flex-direction:column;gap:0.35rem">
+          <% fp.courses.slice(0,3).forEach(function(c) { %>
+            <div style="background:#f0fdf9;border-radius:6px;padding:0.35rem 0.5rem">
+              <p style="margin:0;font-size:0.8rem;font-weight:600;color:#3d4a5c;line-height:1.3"><% if (c.course_url) { %><a href="<%= c.course_url %>" target="_blank" rel="noopener" style="color:#3d4a5c;text-decoration:none" onmouseover="this.style.color='#06d6a0'" onmouseout="this.style.color='#3d4a5c'"><%= c.title %> ↗</a><% } else { %><%= c.title %><% } %></p>
+              <p style="margin:0;font-size:0.72rem;color:#6c7680"><%= c.provider %><% if (c.completion_date) { %> · <%= c.completion_date.substring(0,4) %><% } %></p>
+            </div>
+          <% }) %>
+          <% if (fp.courses.length > 3) { %><p style="margin:0;font-size:0.72rem;color:#adb5bd">+<%= fp.courses.length - 3 %> more</p><% } %>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (fp.licences && fp.licences.length) { %>
+      <div>
+        <p style="margin:0 0 0.4rem;font-size:0.72rem;font-weight:700;color:#fb8500;text-transform:uppercase;letter-spacing:0.06em">🪪 Licences</p>
+        <div style="display:flex;flex-direction:column;gap:0.35rem">
+          <% fp.licences.slice(0,3).forEach(function(l) { %>
+            <div style="background:#fff8f0;border-radius:6px;padding:0.35rem 0.5rem">
+              <p style="margin:0;font-size:0.8rem;font-weight:600;color:#3d4a5c;line-height:1.3"><%= l.title %></p>
+              <p style="margin:0;font-size:0.72rem;color:#6c7680"><%= l.provider %><% if (l.completion_date) { %> · <%= l.completion_date.substring(0,4) %><% } %></p>
+            </div>
+          <% }) %>
+          <% if (fp.licences.length > 3) { %><p style="margin:0;font-size:0.72rem;color:#adb5bd">+<%= fp.licences.length - 3 %> more</p><% } %>
+        </div>
+      </div>
+      <% } %>
+
+    </div>
+    <% } %>
+
+    <% if (fp.linkedin_url) { %>
+    <div style="margin-top:0.75rem;padding-top:0.75rem;border-top:1px solid #c7d7fd;text-align:right">
+      <a href="<%= fp.linkedin_url %>" target="_blank" rel="noopener" class="btn btn-outline btn-sm">LinkedIn ↗</a>
+    </div>
+    <% } %>
   </div>
   <% } %>
 
