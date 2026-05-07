@@ -74,6 +74,20 @@ async function requireApiKey(req, res, next) {
   }
 }
 
+function requireRole(role) {
+  return function (req, res, next) {
+    const roles = req.apiKey && req.apiKey.roles;
+    if (!Array.isArray(roles) || !roles.includes(role)) {
+      return res.status(403).json({
+        success: false,
+        message: `Forbidden. This API key does not have the required role: ${role}`
+      });
+    }
+    next();
+  };
+}
+
 module.exports = {
-  requireApiKey
+  requireApiKey,
+  requireRole
 };

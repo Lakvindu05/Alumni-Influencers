@@ -36,6 +36,11 @@ const ApiKey = sequelize.define(
     revoked_on: {
       type: DataTypes.DATE,
       allowNull: true
+    },
+    roles: {
+      type: DataTypes.JSON,
+      allowNull: false,
+      defaultValue: []
     }
   },
   {

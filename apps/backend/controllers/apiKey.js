@@ -13,6 +13,8 @@ function hashToken(rawToken) {
   return crypto.createHash('sha256').update(rawToken).digest('hex');
 }
 
+const VALID_ROLES = ['read:alumni', 'read:analytics', 'read:alumni_of_day', 'read:donations'];
+
 function generateRawApiKey() {
   return crypto.randomBytes(32).toString('hex');
 }
@@ -20,13 +22,20 @@ function generateRawApiKey() {
 async function createApiKey(req, res) {
   try {
     const userId = req.session.user.id;
-    const { name, client_type } = req.body;
+    const { name, client_type, roles } = req.body;
 
     const cleanedName = String(name || '').trim();
     const cleanedClientType = String(client_type || '').trim();
 
     if (!cleanedName || !cleanedClientType) {
       return jsonError(res, 400, 'Name and client_type are required.');
+    }
+
+    const rawRoles = Array.isArray(roles) ? roles : [];
+    const validatedRoles = rawRoles.filter(r => VALID_ROLES.includes(r));
+
+    if (validatedRoles.length === 0) {
+      return jsonError(res, 400, `At least one valid role is required. Valid roles: ${VALID_ROLES.join(', ')}`);
     }
 
     const rawApiKey = generateRawApiKey();
@@ -36,7 +45,8 @@ async function createApiKey(req, res) {
       user_id: userId,
       name: cleanedName,
       client_type: cleanedClientType,
-      key_hash: keyHash
+      key_hash: keyHash,
+      roles: validatedRoles
     });
 
     return res.status(201).json({
@@ -47,6 +57,7 @@ async function createApiKey(req, res) {
           id: apiKey.id,
           name: apiKey.name,
           client_type: apiKey.client_type,
+          roles: apiKey.roles,
           is_revoked: apiKey.is_revoked,
           created_on: apiKey.created_on,
           token: rawApiKey
@@ -77,6 +88,7 @@ async function listMyApiKeys(req, res) {
           id: key.id,
           name: key.name,
           client_type: key.client_type,
+          roles: key.roles,
           is_revoked: key.is_revoked,
           created_on: key.created_on,
           revoked_on: key.revoked_on
@@ -152,6 +164,7 @@ async function getMyApiUsage(req, res) {
       id: key.id,
       name: key.name,
       client_type: key.client_type,
+      roles: key.roles,
       is_revoked: key.is_revoked,
       created_on: key.created_on,
       revoked_on: key.revoked_on,

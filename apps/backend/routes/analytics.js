@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { requireApiKey } = require('../middleware/apiKeyAuth');
+const { requireApiKey, requireRole } = require('../middleware/apiKeyAuth');
 const {
   getOverview,
   getAlumni,
@@ -16,15 +16,19 @@ const {
 
 router.use(requireApiKey);
 
-router.get('/overview', getOverview);
-router.get('/alumni/export', exportAlumniCSV);
-router.get('/alumni', getAlumni);
-router.get('/skills-gap', getSkillsGap);
-router.get('/employment-by-sector', getEmploymentBySector);
-router.get('/job-titles', getJobTitles);
-router.get('/top-employers', getTopEmployers);
-router.get('/programmes', getProgrammes);
-router.get('/graduation-trends', getGraduationTrends);
-router.get('/programme-distribution', getProgrammeDistribution);
+const alumni    = requireRole('read:alumni');
+const analytics = requireRole('read:analytics');
+
+router.get('/overview', analytics, getOverview);
+router.get('/skills-gap', analytics, getSkillsGap);
+router.get('/employment-by-sector', analytics, getEmploymentBySector);
+router.get('/job-titles', analytics, getJobTitles);
+router.get('/top-employers', analytics, getTopEmployers);
+router.get('/graduation-trends', analytics, getGraduationTrends);
+router.get('/programme-distribution', analytics, getProgrammeDistribution);
+
+router.get('/alumni/export', alumni, exportAlumniCSV);
+router.get('/alumni', alumni, getAlumni);
+router.get('/programmes', alumni, getProgrammes);
 
 module.exports = router;

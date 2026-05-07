@@ -30,7 +30,8 @@ A RESTful Web API built with Node.js, Express, Sequelize, and MySQL for the Alum
 
 The Alumni Influencer API is the backend for an augmented reality alumni engagement platform. Alumni register accounts, verify their email, build professional profiles, and compete in a daily blind bidding system for a featured placement slot. External client applications access protected data through bearer tokens backed by the api_keys table.
 
-This codebase is Part 1 of a two-part submission. The Coursework 2 analytics dashboard will consume this API.
+This codebase
+ is Part 1 of a two-part submission. The Coursework 2 analytics dashboard will consume this API.
 
 ---
 

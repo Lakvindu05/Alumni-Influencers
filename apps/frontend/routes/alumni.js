@@ -62,6 +62,17 @@ router.get('/', async (req, res) => {
       error: null
     });
   } catch (err) {
+    const status = err.response?.status;
+    let error;
+    if (status === 401) {
+      error = 'API key is missing or invalid. Check API_KEY in apps/frontend/.env.';
+    } else if (status === 403) {
+      error = 'API key does not have the read:alumni role. Regenerate the key with the correct roles.';
+    } else if (err.code === 'ECONNREFUSED') {
+      error = 'Cannot reach the backend server. Make sure it is running on port 3000.';
+    } else {
+      error = `Backend error${status ? ` (${status})` : ''}: ${err.response?.data?.message || err.message}`;
+    }
     res.render('alumni', {
       user: req.session.user,
       alumni: [],
@@ -71,7 +82,7 @@ router.get('/', async (req, res) => {
       total_pages: 0,
       programmes: [],
       filters: { programme: programme || '', graduation_year: graduation_year || '', industry_sector: industry_sector || '' },
-      error: 'Could not load alumni data. Make sure the backend server is running.'
+      error
     });
   }
 });
