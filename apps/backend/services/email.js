@@ -1,11 +1,11 @@
 const transporter = require('../config/mailer');
 
-function getBaseUrl() {
-  return process.env.APP_BASE_URL || 'http://localhost:3000';
+function getFrontendUrl() {
+  return process.env.FRONTEND_BASE_URL || 'http://localhost:5500';
 }
 
 async function sendVerificationEmail(toEmail, token, firstName = 'User') {
-  const verifyUrl = `${getBaseUrl()}/api/auth/verify-email/${token}`;
+  const verifyUrl = `${getFrontendUrl()}/verify-email/${token}`;
 
   await transporter.sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,
@@ -22,7 +22,7 @@ async function sendVerificationEmail(toEmail, token, firstName = 'User') {
 }
 
 async function sendResetPasswordEmail(toEmail, token, firstName = 'User') {
-  const resetUrl = `${getBaseUrl()}/api/auth/reset-password/${token}`;
+  const resetUrl = `${getFrontendUrl()}/reset-password/${token}`;
 
   await transporter.sendMail({
     from: process.env.MAIL_FROM || process.env.SMTP_USER,

@@ -1,0 +1,26 @@
+<%- include('partials/head', { title: 'Email Verification' }) %>
+
+<div class="auth-wrapper">
+  <div class="auth-card" style="text-align:center">
+
+    <% if (success) { %>
+      <div style="font-size:3rem;margin-bottom:0.75rem">✅</div>
+      <h2 style="color:#166534">Email verified!</h2>
+      <p class="subtitle">Your account is now active. You can sign in.</p>
+      <a href="/login" class="btn btn-primary btn-block" style="margin-top:1.25rem">Go to Sign In</a>
+    <% } else { %>
+      <div style="font-size:3rem;margin-bottom:0.75rem">❌</div>
+      <h2 style="color:#991b1b">Verification failed</h2>
+      <p class="subtitle"><%= error %></p>
+      <p style="font-size:0.85rem;color:#6c7680;margin-top:0.5rem">
+        The link may have expired (links are valid for 24 hours).<br>
+        Request a new one by registering again or contacting support.
+      </p>
+      <a href="/login" class="btn btn-outline btn-block" style="margin-top:1.25rem">Back to Sign In</a>
+    <% } %>
+
+  </div>
+</div>
+
+</body>
+</html>

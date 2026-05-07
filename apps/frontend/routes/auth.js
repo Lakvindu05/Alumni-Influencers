@@ -54,4 +54,61 @@ router.get('/logout', (req, res) => {
   req.session.destroy(() => res.redirect('/login'));
 });
 
+// ── Forgot password ───────────────────────────────────────────────────────────
+router.get('/forgot-password', (req, res) => {
+  if (req.session.user) return res.redirect('/dashboard');
+  res.render('forgot-password', { error: null, success: null });
+});
+
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { email } = req.body;
+    await axios.post(`${API}/api/auth/forgot-password`, { email });
+    res.render('forgot-password', {
+      error: null,
+      success: 'If that email is registered you will receive a reset link shortly.'
+    });
+  } catch (err) {
+    const message = err.response?.data?.message || 'Something went wrong. Please try again.';
+    res.render('forgot-password', { error: message, success: null });
+  }
+});
+
+// ── Reset password ────────────────────────────────────────────────────────────
+router.get('/reset-password/:token', (req, res) => {
+  res.render('reset-password', { token: req.params.token, error: null, success: null });
+});
+
+router.post('/reset-password/:token', async (req, res) => {
+  const { token } = req.params;
+  const { password, confirm_password } = req.body;
+
+  if (password !== confirm_password) {
+    return res.render('reset-password', { token, error: 'Passwords do not match.', success: null });
+  }
+
+  try {
+    await axios.post(`${API}/api/auth/reset-password/${token}`, { password });
+    res.render('reset-password', {
+      token,
+      error: null,
+      success: 'Password reset successfully. You can now sign in.'
+    });
+  } catch (err) {
+    const message = err.response?.data?.message || 'Reset failed. The link may have expired.';
+    res.render('reset-password', { token, error: message, success: null });
+  }
+});
+
+// ── Email verification ────────────────────────────────────────────────────────
+router.get('/verify-email/:token', async (req, res) => {
+  try {
+    await axios.get(`${API}/api/auth/verify-email/${req.params.token}`);
+    res.render('verify-email', { success: true, error: null });
+  } catch (err) {
+    const message = err.response?.data?.message || 'Verification failed. The link may have expired.';
+    res.render('verify-email', { success: false, error: message });
+  }
+});
+
 module.exports = router;

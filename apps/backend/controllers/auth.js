@@ -37,7 +37,7 @@ function sanitizeUser(user) {
 }
 
 function isUniversityEmail(email) {
-  const allowedDomains = ['eastminster.ac.uk','gmail.com'];
+  const allowedDomains = ['eastminster.ac.uk','gmail.com','techincglobal.com'];
   const domain = email.split('@')[1]?.toLowerCase();
   return allowedDomains.includes(domain);
 }
