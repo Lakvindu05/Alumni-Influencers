@@ -817,6 +817,49 @@ const swaggerDocument = {
             }
           }
         }
+      },
+
+      RegistrationTrendsResponse: {
+        type: 'object',
+        properties: {
+          success: { type: 'boolean', example: true },
+          message: { type: 'string', example: 'Registration trends retrieved successfully.' },
+          data: {
+            type: 'object',
+            properties: {
+              trends: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    month: { type: 'string', example: '2025-03' },
+                    count: { type: 'integer', example: 14 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+
+      SectorsByProgrammeResponse: {
+        type: 'object',
+        properties: {
+          success: { type: 'boolean', example: true },
+          message: { type: 'string', example: 'Sectors by programme retrieved successfully.' },
+          data: {
+            type: 'object',
+            properties: {
+              programmes: { type: 'array', items: { type: 'string' }, example: ['BSc Computer Science', 'MSc Data Science'] },
+              sectors:    { type: 'array', items: { type: 'string' }, example: ['Technology', 'Finance', 'Healthcare'] },
+              data: {
+                type: 'object',
+                additionalProperties: { type: 'array', items: { type: 'integer' } },
+                example: { Technology: [12, 8], Finance: [4, 6], Healthcare: [2, 3] }
+              }
+            }
+          }
+        }
       }
     }
   },
@@ -1375,6 +1418,34 @@ const swaggerDocument = {
         security: [{ bearerAuth: [] }],
         responses: {
           200: { description: 'Bid stats returned', content: { 'application/json': { schema: { $ref: '#/components/schemas/BidStatsResponse' } } } },
+          401: { description: 'Invalid or missing bearer token', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          403: { description: 'Missing role: read:analytics', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        }
+      }
+    },
+
+    '/api/analytics/registration-trends': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Monthly new-user registrations — platform growth over time',
+        description: 'Groups users by `DATE_FORMAT(created_at, \'%Y-%m\')` and returns a count per month in ascending chronological order. Requires role: `read:analytics`',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Registration trends returned', content: { 'application/json': { schema: { $ref: '#/components/schemas/RegistrationTrendsResponse' } } } },
+          401: { description: 'Invalid or missing bearer token', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          403: { description: 'Missing role: read:analytics', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
+        }
+      }
+    },
+
+    '/api/analytics/sectors-by-programme': {
+      get: {
+        tags: ['Analytics'],
+        summary: 'Industry sector breakdown per programme — "where do graduates end up?" stacked bar data',
+        description: 'Returns the top 8 industry sectors (by total alumni count) with per-programme breakdowns. The `data` object is keyed by sector name; each value is an array aligned to the `programmes` array. Requires role: `read:analytics`',
+        security: [{ bearerAuth: [] }],
+        responses: {
+          200: { description: 'Sectors by programme matrix returned', content: { 'application/json': { schema: { $ref: '#/components/schemas/SectorsByProgrammeResponse' } } } },
           401: { description: 'Invalid or missing bearer token', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
           403: { description: 'Missing role: read:analytics', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } }
         }

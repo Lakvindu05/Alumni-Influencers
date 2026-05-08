@@ -164,6 +164,7 @@ CREATE TABLE api_keys (
     name VARCHAR(150) NOT NULL,
     key_hash VARCHAR(255) NOT NULL,
     client_type VARCHAR(100) NOT NULL,
+    roles JSON NOT NULL,
     is_revoked BOOLEAN NOT NULL DEFAULT FALSE,
     created_on DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     revoked_on DATETIME NULL,

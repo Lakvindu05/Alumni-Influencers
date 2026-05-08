@@ -14,7 +14,9 @@ const {
   getGraduationTrends,
   getProgrammeDistribution,
   exportAlumniCSV,
-  getBidStats
+  getBidStats,
+  getSectorsByProgramme,
+  getRegistrationTrends
 } = require('../controllers/analytics');
 
 router.use(requireApiKey);
@@ -30,6 +32,8 @@ router.get('/top-employers',         analytics, topListParams, validate, getTopE
 router.get('/graduation-trends',     analytics,                          getGraduationTrends);
 router.get('/programme-distribution', analytics,                         getProgrammeDistribution);
 router.get('/bids',                  analytics,                          getBidStats);
+router.get('/sectors-by-programme',  analytics,                          getSectorsByProgramme);
+router.get('/registration-trends',   analytics,                          getRegistrationTrends);
 
 router.get('/alumni/export', alumni, alumniFilters, validate, exportAlumniCSV);
 router.get('/alumni',        alumni, alumniFilters, validate, getAlumni);

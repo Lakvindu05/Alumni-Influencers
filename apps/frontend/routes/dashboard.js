@@ -7,16 +7,34 @@ const apiHeaders = () => ({ Authorization: `Bearer ${process.env.API_KEY}` });
 
 router.get('/', async (req, res) => {
   try {
-    const [overviewRes, sectorsRes, employersRes, jobTitlesRes, skillsRes, trendsRes, progDistRes, bidStatsRes, featuredRes] = await Promise.all([
-      axios.get(`${API}/api/analytics/overview`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/analytics/employment-by-sector`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/analytics/top-employers?limit=8`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/analytics/job-titles?limit=8`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/analytics/skills-gap`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/analytics/graduation-trends`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/analytics/programme-distribution`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/analytics/bids`, { headers: apiHeaders() }),
-      axios.get(`${API}/api/public/featured-alumnus/today`).catch(() => ({ data: { data: null } }))
+    const programme      = req.query.programme      || '';
+    const graduationYear = req.query.graduation_year || '';
+
+    const filters = {};
+    if (programme)      filters.programme       = programme;
+    if (graduationYear) filters.graduation_year = graduationYear;
+
+    const h    = { headers: apiHeaders() };
+    const hf   = { headers: apiHeaders(), params: filters };
+    const hProg = programme ? { headers: apiHeaders(), params: { programme } } : h;
+
+    const [
+      overviewRes, sectorsRes, employersRes, jobTitlesRes, skillsRes,
+      trendsRes, progDistRes, bidStatsRes, featuredRes,
+      sectorsByProgRes, regTrendsRes, programmesRes
+    ] = await Promise.all([
+      axios.get(`${API}/api/analytics/overview`,               h),
+      axios.get(`${API}/api/analytics/employment-by-sector`,   hf),
+      axios.get(`${API}/api/analytics/top-employers`,          { ...hf, params: { limit: 8, ...filters } }),
+      axios.get(`${API}/api/analytics/job-titles`,             { ...hf, params: { limit: 8, ...filters } }),
+      axios.get(`${API}/api/analytics/skills-gap`,             hf),
+      axios.get(`${API}/api/analytics/graduation-trends`,      hProg),
+      axios.get(`${API}/api/analytics/programme-distribution`, h),
+      axios.get(`${API}/api/analytics/bids`,                   h),
+      axios.get(`${API}/api/public/featured-alumnus/today`).catch(() => ({ data: { data: null } })),
+      axios.get(`${API}/api/analytics/sectors-by-programme`,   h).catch(() => ({ data: { data: null } })),
+      axios.get(`${API}/api/analytics/registration-trends`,    h).catch(() => ({ data: { data: { trends: [] } } })),
+      axios.get(`${API}/api/analytics/programmes`,             h).catch(() => ({ data: { data: { programmes: [] } } }))
     ]);
 
     res.render('dashboard', {
@@ -31,13 +49,18 @@ router.get('/', async (req, res) => {
       programmeDist: progDistRes.data.data.programmes,
       bidStats: bidStatsRes.data.data,
       featured: featuredRes.data.data,
+      sectorsByProg: sectorsByProgRes.data.data,
+      registrationTrends: regTrendsRes.data.data.trends,
+      programmes: programmesRes.data.data.programmes,
+      selectedProgramme: programme,
+      selectedYear: graduationYear,
       error: null
     });
   } catch (err) {
     const status = err.response?.status;
     let error;
     if (status === 401) {
-      error = 'API key is missing or invalid. Check API_KEY';
+      error = 'API key is missing or invalid. Check API_KEY in the frontend .env';
     } else if (status === 403) {
       error = 'API key does not have the required roles (read:alumni, read:analytics). Regenerate the key with the correct roles.';
     } else if (err.code === 'ECONNREFUSED') {
@@ -57,6 +80,11 @@ router.get('/', async (req, res) => {
       programmeDist: [],
       bidStats: null,
       featured: null,
+      sectorsByProg: null,
+      registrationTrends: [],
+      programmes: [],
+      selectedProgramme: '',
+      selectedYear: '',
       error
     });
   }

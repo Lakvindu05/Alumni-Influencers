@@ -324,8 +324,13 @@ async function exportAlumniCSV(req, res) {
 // GET /api/analytics/graduation-trends
 async function getGraduationTrends(req, res) {
   try {
+    const { programme } = req.query;
+
+    const where = { graduation_date: { [Op.ne]: null } };
+    if (programme) where.programme = programme;
+
     const trends = await Profile.findAll({
-      where: { graduation_date: { [Op.ne]: null } },
+      where,
       attributes: [
         [fn('YEAR', col('graduation_date')), 'year'],
         [fn('COUNT', col('id')), 'count']
@@ -408,6 +413,87 @@ async function getBidStats(req, res) {
   }
 }
 
+// GET /api/analytics/registration-trends
+// Groups new user registrations by calendar month (YYYY-MM) for the bar chart
+async function getRegistrationTrends(req, res) {
+  try {
+    const trends = await User.findAll({
+      attributes: [
+        [fn('DATE_FORMAT', col('created_on'), '%Y-%m'), 'month'],
+        [fn('COUNT', col('id')), 'count']
+      ],
+      group: [fn('DATE_FORMAT', col('created_on'), '%Y-%m')],
+      order: [[fn('DATE_FORMAT', col('created_on'), '%Y-%m'), 'ASC']]
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Registration trends retrieved successfully.',
+      data: {
+        trends: trends.map(r => ({
+          month: r.dataValues.month,
+          count: parseInt(r.dataValues.count)
+        }))
+      }
+    });
+  } catch (error) {
+    return jsonError(res, 500, error.message);
+  }
+}
+
+// GET /api/analytics/sectors-by-programme
+// Returns a matrix of { programmes, sectors, data } for the stacked bar chart.
+// data[sector] = array of counts aligned to the programmes array.
+// Only the top 8 sectors by total count are included to keep the chart readable.
+async function getSectorsByProgramme(req, res) {
+  try {
+    const rows = await Profile.findAll({
+      where: {
+        programme:       { [Op.ne]: null },
+        industry_sector: { [Op.ne]: null }
+      },
+      attributes: [
+        'programme',
+        'industry_sector',
+        [fn('COUNT', col('Profile.id')), 'count']
+      ],
+      group: ['programme', 'industry_sector'],
+      order: [['programme', 'ASC'], [literal('count'), 'DESC']]
+    });
+
+    // Unique programmes sorted alphabetically
+    const programmes = [...new Set(rows.map(r => r.programme))].sort();
+
+    // Top 8 sectors by total alumni count across all programmes
+    const sectorTotals = {};
+    rows.forEach(r => {
+      const s = r.industry_sector;
+      sectorTotals[s] = (sectorTotals[s] || 0) + parseInt(r.dataValues.count);
+    });
+    const sectors = Object.entries(sectorTotals)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([s]) => s);
+
+    // Build data matrix aligned to the programmes array
+    const data = {};
+    sectors.forEach(sector => {
+      data[sector] = programmes.map(prog => {
+        const match = rows.find(r => r.programme === prog && r.industry_sector === sector);
+        return match ? parseInt(match.dataValues.count) : 0;
+      });
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: 'Sectors by programme retrieved successfully.',
+      data: { programmes, sectors, data }
+    });
+  } catch (error) {
+    return jsonError(res, 500, error.message);
+  }
+}
+
 module.exports = {
   getOverview,
   getAlumni,
@@ -419,5 +505,7 @@ module.exports = {
   getGraduationTrends,
   getProgrammeDistribution,
   exportAlumniCSV,
-  getBidStats
+  getBidStats,
+  getRegistrationTrends,
+  getSectorsByProgramme
 };
